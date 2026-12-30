@@ -1,0 +1,14 @@
+<a class="back-link" href="{% url 'shelter' shelter.pk %}">← {{ shelter.name }}</a>
+<h1 class="form-title">{{ title }}</h1>
+<nav class="chips tabs">
+  <a href="{% url 'crm-shelter' shelter.pk %}">Обзор</a>
+  <a href="{% url 'crm-animals' shelter.pk %}">Подопечные</a>
+  <a href="{% url 'crm-intakes' shelter.pk %}">Поступления</a>
+  <a href="{% url 'crm-applications' shelter.pk %}">Заявки</a>
+  <a href="{% url 'crm-supplies' shelter.pk %}">Запасы</a>
+  <a href="{% url 'crm-people' shelter.pk %}">Люди</a>
+  <a href="{% url 'aftercare-shelter' shelter.pk %}">После пристройства</a>
+  {% if is_manager %}
+    <a href="{% url 'crm-finance' shelter.pk %}">Финансы</a>
+  {% endif %}
+</nav>

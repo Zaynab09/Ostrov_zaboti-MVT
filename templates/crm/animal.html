@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Подопечный{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'crm-animals' shelter.pk %}">← Подопечные</a>
+  <h1 class="form-title">{{ animal.name }}</h1>
+  <span class="badge {{ animal.status }}">{{ animal.get_status_display }}</span>
+
+  <div class="actions">
+    <a class="outline" href="{% url 'animal' animal.pk %}">Анкета на сайте</a>
+    <a class="outline" href="{% url 'animal-edit' animal.pk %}">Редактировать</a>
+    <a class="outline" href="{% url 'fund-add' %}?animal={{ animal.pk }}">+ Открыть сбор</a>
+  </div>
+
+  <div class="columns">
+    <div class="panel">
+      <h2>Медицинские документы</h2>
+      <ul class="rows">
+        {% for document in documents %}
+          <li>
+            <div>
+              <small>{{ document.get_kind_display }} · {{ document.day|date:"d.m.Y" }}</small><br>
+              <b>{{ document.title }}</b>
+              <p class="prose">{{ document.text }}</p>
+              {% if document.document %}
+                <a href="{% url 'crm-document' shelter.pk document.pk %}">Скачать документ</a>
+              {% endif %}
+            </div>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Поступления</h2>
+      <ul class="rows">
+        {% for intake in intakes %}
+          <li>
+            <div>
+              <b>{{ intake.arrived_on|date:"d.m.Y" }}</b> · {{ intake.get_source_display }}
+              <p>{{ intake.condition }}</p>
+            </div>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="card-form panel">
+      {% csrf_token %}
+      <h2>Добавить документ</h2>
+      {{ form }}
+      <button class="primary">Сохранить</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

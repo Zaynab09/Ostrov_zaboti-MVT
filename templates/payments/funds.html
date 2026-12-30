@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Сборы{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Сборы" text="Помогите оплатить лечение или содержание приюта. Каждый сбор проверяет администратор." photo="island/murka.webp" %}
+
+  {{ filter }}
+
+  <div class="actions">
+    <a class="primary" href="{% url 'fund-add' %}">+ Открыть сбор</a>
+    {% if user.is_authenticated %}
+      <a class="outline" href="{% url 'payments' %}">Мои платежи</a>
+    {% endif %}
+    {% if is_site_admin %}
+      <a class="outline" href="{% url 'payments-check' %}">Сверка платежей</a>
+    {% endif %}
+  </div>
+
+  {% if waiting %}
+    <h2>Ждут проверки</h2>
+    <div class="cards wide">
+      {% for fund in waiting %}
+        {% include "payments/_card.html" %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="cards wide">
+    {% for fund in funds %}
+      {% include "payments/_card.html" %}
+    {% empty %}
+      <p class="empty">Сборов пока нет.</p>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+
+  {% if mine %}
+    <h2>Мои сборы</h2>
+    <ul class="rows">
+      {% for fund in mine %}
+        <li>
+          <a href="{% url 'fund' fund.pk %}">{{ fund.title }}</a>
+          <small>{{ fund.get_status_display }}</small>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endblock %}

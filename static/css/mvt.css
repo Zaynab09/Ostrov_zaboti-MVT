@@ -1,0 +1,87 @@
+/* Оформление страниц на шаблонах Django. Цвета берутся из переменных в site.css. */
+html,body{overflow-x:clip}
+header{z-index:1000}
+main.site-main{align-content:start;flex:1 0 auto}
+.preferences form{margin:0}.navAccount{white-space:nowrap}
+.language-select{font:inherit;font-size:14px;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:99px;padding:7px 8px}
+.muted{color:var(--mu)}.price{color:var(--ac)}.price.big{font-size:26px;font-weight:800}.stars{color:var(--ac)}
+.messages{display:grid;gap:8px;margin-top:20px}.site-main:has(>.island-hero)>.messages{margin-block:16px}
+.message{margin:0;padding:12px 18px;border-radius:14px;background:var(--sf);border:1px solid var(--ac2)}.message.error{border-color:var(--err);color:var(--err)}
+.field-error{color:var(--err)!important}
+.service h2{margin:30px 0 14px}.panel>h2:first-child{margin-top:0;font-size:25px}.service h3{font-size:21px}.service h3 a,.service h2 a{text-decoration:none}
+.service.narrow{max-width:720px;margin-inline:auto}
+.site-main .form-title{font-size:clamp(30px,4.5vw,48px);margin:10px 0 14px;overflow-wrap:anywhere}
+.site-main .back-link{display:inline-block;margin-bottom:14px;color:var(--ac);font-weight:700;text-decoration:none}
+.home-block{min-height:0}.quick-links{margin-top:10px}
+:is(.actions,.rows,.card,.panel)>form:not([class]),.card .actions form{display:inline-flex;margin:0}.actions{margin:14px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px;margin:18px 0}
+.cards.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}.cards .panel{margin:0}.cards>.empty{grid-column:1/-1;margin:0}
+.card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--ln);border-radius:24px;background:var(--postcard);box-shadow:0 8px 24px rgba(115,78,52,.07)}
+.card-photo{display:grid;place-items:center;height:200px;margin:12px 12px 0;border-radius:18px;overflow:hidden;background:var(--sf);font-size:52px;text-decoration:none}
+.card-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:transform .5s}.card:hover .card-photo img{transform:scale(1.04)}
+.card.product .card-photo img{object-fit:contain}
+.card-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px 18px 18px;flex:1}.card-copy p{margin:0;color:var(--mu);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.card-copy .actions{margin:auto 0 0}.card-copy small{color:var(--mu)}.card-copy .split{width:100%;margin-top:auto}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.badge{display:inline-block;width:fit-content;padding:4px 11px;border-radius:99px;font-size:13px;font-weight:750;background:color-mix(in srgb,var(--ac2) 24%,var(--sf));color:var(--ink)}
+.badge:is(.lost,.critical,.rejected,.cancelled,.declined){background:color-mix(in srgb,var(--err) 16%,var(--sf))}.badge:is(.approved,.completed,.adopted,.delivered,.paid,.selected){background:var(--ac);color:var(--on)}
+.split{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.split>form.card-form{flex:0 1 300px}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}.columns .panel{margin:0}
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}.service .filter-bar :is(input:not([type=checkbox]),select){width:auto;flex:1 1 150px;max-width:300px}
+.service label.inline,.map-layout label.inline{display:flex;align-items:center;gap:7px;font-weight:600;margin:6px 0}.service input[type=checkbox],.map-layout input[type=checkbox]{width:auto;accent-color:var(--ac)}
+.card-form{display:grid;gap:16px}.card-form>.primary{justify-self:start}
+.form-row{display:grid;gap:5px;min-width:0}.form-row small{color:var(--mu)}.form-row :is(input,select,textarea):not([type=checkbox]),.account-box input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.form-row label{font-weight:700;font-size:14px}.form-row:has(>input[type=checkbox]){grid-template-columns:auto 1fr;align-items:center}.form-row>input[type=checkbox]{order:-1}
+.form-row div:has(>div>label>input[type=checkbox]){display:flex;flex-wrap:wrap;gap:6px 16px}.form-row div>label:has(input){display:flex;align-items:center;gap:6px;font-weight:600}
+.inline-fields{display:flex;gap:10px;margin:10px 0}.service .inline-fields input{max-width:130px}
+.account-box{max-width:520px;margin:40px auto;padding:clamp(22px,5vw,46px);background:var(--sf);border:1px solid var(--ln);border-radius:32px}.site-main .account-box h1{font-size:clamp(30px,5vw,46px);text-align:center;margin-bottom:14px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:34px;align-items:start}.detail h1{font-size:clamp(34px,5vw,58px)}
+.detail-photo{border-radius:28px;overflow:hidden;background:var(--sf);display:grid;place-items:center;min-height:260px;font-size:90px}.detail-photo img{width:100%;max-height:560px;object-fit:cover;display:block}.detail-photo.product img{object-fit:contain}
+.prose{white-space:pre-line;max-width:70ch;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 18px;margin:18px 0;padding:0;list-style:none}.facts li{color:var(--mu);overflow-wrap:anywhere}.facts b{color:var(--ink)}
+progress{width:100%;height:12px;accent-color:var(--ac)}
+.rows{list-style:none;margin:0 0 14px;padding:0}.rows li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln);overflow-wrap:anywhere}.rows p{margin:4px 0}.rows p:empty,.panel p:empty{display:none}.rows form{margin:0}.rows:empty{display:none}.rows small{color:var(--mu)}.rows li>small{text-align:right}.grow{flex:1}.mini{display:flex;align-items:center;gap:8px}.mini a{text-decoration:none}
+.thumb img{width:64px;height:64px;object-fit:contain;display:block}
+.avatar{margin:0;flex:none;width:72px;height:72px}.avatar.big{width:110px;height:110px}.avatar.letter{display:grid;place-items:center;border-radius:50%;background:var(--ac2);color:#27160a;font-size:30px;font-weight:800}
+.profile-head,.person{display:flex;gap:18px;align-items:center}.profile-head h1{font-size:clamp(28px,4vw,42px);overflow-wrap:anywhere}.profile-head>div,.person>div{min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.stats a{display:grid;padding:16px;border-radius:18px;background:var(--sf);border:1px solid var(--ln);text-decoration:none;color:var(--mu)}.stats strong{font-size:30px;color:var(--ink)}
+.comment{padding:14px 0;border-bottom:1px solid var(--ln)}.comment p{margin:6px 0 0;overflow-wrap:anywhere}
+.wide-photo{width:100%;max-height:440px;object-fit:cover;border-radius:22px;display:block}
+.pagination{display:flex;justify-content:center;align-items:center;gap:14px;margin:24px 0}
+.qr-box{text-align:center}.qr-box img{background:#fff;border-radius:14px;max-width:100%}.qr-box .actions{justify-content:center}
+.passport.missing{border:2px solid var(--err)}.alert-line{color:var(--err);font-weight:800;font-size:19px;margin-top:0}
+.picker-map{height:320px;border-radius:16px;isolation:isolate}
+.map-layout .outline{margin-top:12px;text-align:left}
+.chat-page{position:static!important;display:block}.care-chat.chat-page section{width:100%;height:min(560px,70vh)}.care-chat.chat-page form{padding:12px 14px}a.chat-toggle{text-decoration:none;color:var(--on)}
+.calendar-wrap{overflow-x:auto}.calendar{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed}.calendar th{padding:8px;color:var(--mu)}.calendar td{height:84px;vertical-align:top;padding:6px;border:1px solid var(--ln)}.calendar td.other{opacity:.5}.calendar td.today>span{background:var(--ac);color:var(--on);border-radius:99px;padding:2px 7px}
+.calendar a{display:block;margin-top:4px;padding:3px 6px;border-radius:7px;background:var(--ac2);color:#27160a;font-size:13px;text-decoration:none;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:800px){.detail{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
+@media(max-width:600px){.rows li{flex-wrap:wrap}.bar{padding-block:8px}.navAccountName{display:none}}
+.service .form-row label,.account-box .form-row label{display:block}.service .form-row div>label:has(input){display:flex}
+.bar{width:min(1340px,calc(100% - 40px))}.site-nav{gap:2px;margin-inline:auto}.site-nav a{padding:9px 10px}
+.care-chat.chat-page section{grid-template-rows:minmax(0,1fr) auto}
+.leaflet-control-layers{color:#3E2723}
+@media(max-width:1240px){.site-nav{order:3;width:100%}}
+@media(min-width:1241px) and (max-width:1500px){.navAccountName{display:none}}
+.service label.inline span{font-weight:600}.map-layout label:not(.inline){display:grid;gap:4px;margin:10px 0;font-weight:700}
+body:has(.chat-page) .chat-toggle{display:none}
+
+/* Таблицы, графики, переписка и сборы. */
+.table-wrap{overflow-x:auto}.table-wrap table{width:100%;border-collapse:collapse}.table-wrap :is(th,td){text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--ln);min-width:110px}.table-wrap th{color:var(--mu)}
+.report-photo{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:14px;margin:10px 0}
+.service .tabs{margin-top:14px}.badge:is(.refunded,.failed){background:color-mix(in srgb,var(--err) 16%,var(--sf))}
+.chat-box{display:grid;gap:10px;max-height:60vh;overflow-y:auto;align-content:start;min-height:180px}
+.bubble{justify-self:start;max-width:80%;padding:10px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--ln);overflow-wrap:anywhere}.bubble.mine{justify-self:end;background:color-mix(in srgb,var(--ac2) 28%,var(--sf))}
+.bubble p{margin:4px 0;white-space:pre-line}.bubble small{color:var(--mu)}
+.link-button{border:0;background:none;padding:0;color:var(--mu);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.service>:is(.outline,.primary){margin-bottom:14px}
+@media(min-width:1241px) and (max-width:1420px){.bar{gap:8px}.site-nav a{padding:9px 6px;font-size:14px}.preferences{gap:5px}.preferences .navAccount{padding-inline:10px}}
+@media(min-width:1366px){html[lang=tg] .bar{gap:8px}html[lang=tg] .site-nav a{padding:9px 6px;font-size:14px}}
+
+/* Три фотографии в блоке «Как позаботиться». */
+.care-photos{position:relative;max-width:480px;height:360px;margin-top:26px}
+.care-photos img{position:absolute;object-fit:cover;border:6px solid var(--sf);border-radius:26px;box-shadow:0 14px 34px rgb(62 39 35/.18);transition:transform .25s ease}
+.care-photos img:nth-child(1){left:0;top:0;width:62%;height:270px;transform:rotate(-3deg)}
+.care-photos img:nth-child(2){right:0;top:34px;width:44%;height:160px;transform:rotate(4deg)}
+.care-photos img:nth-child(3){right:7%;bottom:0;width:46%;height:170px;transform:rotate(-2deg)}
+.care-photos img:hover{transform:none;z-index:1}
+@media(max-width:600px){.care-photos{height:290px}.care-photos img:nth-child(1){height:215px}.care-photos img:nth-child(2){height:125px;top:24px}.care-photos img:nth-child(3){height:135px}}

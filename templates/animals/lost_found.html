@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Потеряшки{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Потеряшки" text="Иногда дом находится всего в одном объявлении." photo="island/max.webp" %}
+
+  {{ filter }}
+
+  <div class="actions">
+    <a class="primary" href="{% url 'notice-add' %}?type=lost">Я потерял питомца</a>
+    <a class="outline" href="{% url 'notice-add' %}?type=found">Я нашёл питомца</a>
+    <a class="outline" href="{% url 'photo-search' %}">Найти по фотографии</a>
+    <a class="outline" href="{% url 'map' %}">Открыть карту</a>
+    {% if mine %}
+      <a class="outline" href="{% url 'lost-found' %}">Все объявления</a>
+    {% else %}
+      <a class="outline" href="{% url 'my-notices' %}">Мои объявления</a>
+    {% endif %}
+  </div>
+
+  <div class="cards">
+    {% for notice in notices %}
+      {% include "animals/_notice.html" %}
+    {% empty %}
+      <p class="empty">Объявлений не нашли.</p>
+    {% endfor %}
+  </div>
+
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

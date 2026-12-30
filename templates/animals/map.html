@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{# Метки рисует static/js/map.js. Данные для него лежат в map_data. #}
+{% block title %}Карта{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="island-map">
+  <div class="map-heading">
+    <h1>Карта животных</h1>
+    <span>Душанбе</span>
+  </div>
+
+  <div class="map-layout">
+    <aside>
+      <form id="map-form">
+        <h2>Слои карты</h2>
+        {% for kind, label, symbol, color in layers %}
+          <label class="inline">
+            <input type="checkbox" name="kind" value="{{ kind }}" {% if kind in kinds %}checked{% endif %}>
+            <span style="color: {{ color }}">{{ symbol }}</span>
+            <span>{{ label }}</span>
+          </label>
+        {% endfor %}
+
+        <label>Район {{ filter.district }}</label>
+        <label>Радиус поиска {{ filter.radius_km }}</label>
+        {{ filter.latitude }}
+        {{ filter.longitude }}
+
+        <p class="muted">Нажмите на карту, чтобы выбрать центр поиска.</p>
+        <div class="map-actions">
+          <button>Показать</button>
+          <button type="button" id="locate">Рядом со мной</button>
+        </div>
+      </form>
+
+      {% if center %}
+        <form method="post" action="{% url 'map-subscribe' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {{ subscription.latitude.as_hidden }}
+          {{ subscription.longitude.as_hidden }}
+          {{ subscription.radius_km.as_hidden }}
+          <button class="outline">🔔 Уведомлять о пропажах в этом радиусе</button>
+        </form>
+      {% endif %}
+
+      <h2>Найдено объектов · {{ markers|length }}</h2>
+      <div class="map-results">
+        {% for marker in markers %}
+          <button type="button" data-marker="{{ forloop.counter0 }}">
+            <b>{{ marker.symbol }} {{ marker.title }}</b>
+            <small>{{ marker.label }} · {{ marker.address }}</small>
+          </button>
+        {% empty %}
+          <p>Здесь пока нет объектов</p>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <div class="map-pane">
+      <div class="map-canvas" id="map" aria-label="Интерактивная карта Душанбе"></div>
+    </div>
+  </div>
+</section>
+{{ map_data|json_script:"map-data" }}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+  <script src="{% static 'js/tiles.js' %}"></script>
+  <script src="{% static 'js/map.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Приюты{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Приюты" text="Люди и места, где животным помогают каждый день." photo="island/together.webp" %}
+
+  {{ filter }}
+
+  {% if is_site_admin %}
+    <a class="outline" href="{% url 'shelter-add' %}">+ Добавить приют</a>
+  {% endif %}
+
+  <div class="cards wide">
+    {% for shelter in shelters %}
+      <article class="card">
+        <a class="card-photo" href="{% url 'shelter' shelter.pk %}">
+          {% if shelter.photo %}<img src="{{ shelter.photo.url }}" alt="" loading="lazy">{% else %}🏠{% endif %}
+        </a>
+        <div class="card-copy">
+          <h3><a href="{% url 'shelter' shelter.pk %}">{{ shelter.name }}</a></h3>
+          <small>{{ shelter.address }}</small>
+          <p>{{ shelter.description|default:"" }}</p>
+          <b>Подопечных: {{ shelter.animals_count }}</b>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty">Приютов не нашли.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

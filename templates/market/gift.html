@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Подарочный сертификат{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <a class="back-link" href="{% url 'bonuses' %}">← Баллы и подарки</a>
+  <h1 class="form-title">Подарочный сертификат</h1>
+  <div class="panel">
+    <span class="badge {{ gift.status }}">{{ gift.get_status_display }}</span>
+    <p class="price big">{{ gift.amount|money }}</p>
+    <p class="prose">{{ gift.message }}</p>
+    {% if gift.status == 'active' %}
+      <ul class="facts">
+        <li>Код: <b>{{ gift.code }}</b></li>
+        <li>Остаток: <b>{{ gift.balance|money }}</b></li>
+      </ul>
+      <a class="outline" href="{% url 'gift-pdf' gift.pk %}">Скачать PDF</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

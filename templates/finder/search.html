@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{# results: None, пока фото не загрузили. #}
+{% block title %}Поиск по фотографии{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'lost-found' %}">← Потеряшки</a>
+  <h1 class="form-title">Поиск по фотографии</h1>
+
+  {% if ready %}
+    <form method="post" enctype="multipart/form-data" class="card-form panel">
+      {% csrf_token %}
+      <p class="muted">Загрузите фото потерянного питомца. Программа сравнит его с объявлениями о найденных и с животными из приютов. Фото не сохраняется.</p>
+      {{ form }}
+      <button class="primary">Найти похожих</button>
+    </form>
+  {% else %}
+    <p class="empty">Поиск по фотографии пока не включён на этом сайте.</p>
+  {% endif %}
+
+  {% if results %}
+    <h2>Похожие питомцы</h2>
+    <p class="muted">Программа может ошибаться. Сравните приметы и напишите автору объявления.</p>
+    <div class="cards">
+      {% for result in results %}
+        <div>
+          <p><span>Сходство</span> <b>{{ result.percent }}%</b></p>
+          {% if result.notice %}
+            {% include "animals/_notice.html" with notice=result.notice %}
+          {% else %}
+            {% include "animals/_card.html" with animal=result.animal %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% elif results is not None %}
+    <p class="empty">Похожих питомцев пока нет.</p>
+  {% endif %}
+
+  {% if results is not None %}
+    <a class="primary" href="{% url 'notice-add' %}?type=lost">Разместить объявление</a>
+    <p class="muted">Когда появится похожее объявление, вы получите уведомление.</p>
+  {% endif %}
+</section>
+{% endblock %}

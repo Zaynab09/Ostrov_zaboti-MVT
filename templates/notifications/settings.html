@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Настройки уведомлений{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'notifications' %}">← Уведомления</a>
+  <h1 class="form-title">Настройки уведомлений</h1>
+
+  <div class="columns">
+    <form method="post" class="card-form panel">
+      {% csrf_token %}
+      {{ form }}
+      <button class="primary">Сохранить</button>
+    </form>
+
+    <div>
+      <div class="panel">
+        <h2>Telegram</h2>
+        {% if options.telegram_chat %}
+          <p>Бот подключён.</p>
+          <form method="post" action="{% url 'telegram-disconnect' %}">
+            {% csrf_token %}
+            <button class="outline">Отключить Telegram</button>
+          </form>
+        {% elif telegram_ready %}
+          <p class="muted">Откроется бот. Нажмите в нём «Start», и уведомления начнут приходить в Telegram.</p>
+          <form method="post" action="{% url 'telegram-connect' %}">
+            {% csrf_token %}
+            <button class="primary">Подключить Telegram</button>
+          </form>
+        {% else %}
+          <p class="muted">Telegram на этом сайте пока не настроен.</p>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h2>Уведомления в браузере</h2>
+        {% if push_key %}
+          <p class="muted">Браузеров подключено: {{ devices }}</p>
+          <button class="primary" type="button" id="push-button" data-key="{{ push_key }}" data-url="{% url 'push-subscribe' %}"
+                  data-done="✓" data-failed="✕">Включить в этом браузере</button>
+          <p id="push-status" role="status"></p>
+        {% else %}
+          <p class="muted">Уведомления в браузере на этом сайте пока не настроены.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/push.js' %}"></script>{% endblock %}

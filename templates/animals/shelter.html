@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Приют{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'shelters' %}">← Приюты</a>
+
+  <div class="detail">
+    <div class="detail-photo">
+      {% if shelter.photo %}<img src="{{ shelter.photo.url }}" alt="">{% else %}🏠{% endif %}
+    </div>
+    <div>
+      <h1>{{ shelter.name }}</h1>
+      <p class="prose">{{ shelter.description|default:"" }}</p>
+      <ul class="facts">
+        <li>Адрес: <b>{{ shelter.address }}</b></li>
+        <li>Район: <b>{{ shelter.district|default:"Не указано" }}</b></li>
+        <li>Телефон: <b>{{ shelter.phone }}</b></li>
+        <li>Электронная почта: <b>{{ shelter.email|default:"Не указано" }}</b></li>
+        {% if shelter.capacity is not None %}<li>Свободных мест: <b>{{ shelter.free_places }}</b></li>{% endif %}
+      </ul>
+      <div class="actions">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'message-start' 'shelter' shelter.pk %}">
+            {% csrf_token %}
+            <button class="primary">Написать приюту</button>
+          </form>
+        {% endif %}
+        {% if can_manage %}
+          <a class="outline" href="{% url 'crm-shelter' shelter.pk %}">Кабинет приюта</a>
+        {% endif %}
+      </div>
+      {% if is_site_admin %}
+        <div class="actions">
+          <a class="outline" href="{% url 'shelter-edit' shelter.pk %}">Редактировать</a>
+          <form method="post" action="{% url 'shelter-delete' shelter.pk %}" data-confirm="Удалить запись?">
+            {% csrf_token %}
+            <button class="outline">Удалить</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if funds %}
+    <h2>Сборы</h2>
+    <div class="cards wide">
+      {% for fund in funds %}
+        {% include "payments/_card.html" %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <h2>Подопечные приюта</h2>
+  <div class="cards">
+    {% for animal in animals %}
+      {% include "animals/_card.html" %}
+    {% empty %}
+      <p class="empty">Анкет пока нет.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Платёж{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <h1 class="form-title">Платёж</h1>
+
+  <div class="panel">
+    <span class="badge {{ payment.status }}">{{ payment.get_status_display }}</span>
+    <p class="price big">{{ payment.amount|money }}</p>
+    <ul class="facts">
+      <li>Назначение: <b>{{ payment.title }}</b></li>
+      <li>Дата: <b>{{ payment.created_at|date:"d.m.Y H:i" }}</b></li>
+      {% if payment.reference %}<li>Номер операции: <b>{{ payment.reference }}</b></li>{% endif %}
+    </ul>
+    {% if payment.is_demo %}<p class="muted">Учебная оплата: деньги не списываются.</p>{% endif %}
+    {% if payment.status == 'new' %}
+      <p class="muted">Ждём подтверждение от платёжной системы. Обновите страницу через минуту.</p>
+    {% endif %}
+
+    <div class="actions">
+      {% if payment.fund_id %}<a class="primary" href="{% url 'fund' payment.fund_id %}">Вернуться к сбору</a>{% endif %}
+      {% if payment.order_id %}<a class="primary" href="{% url 'order' payment.order_id %}">Вернуться к заказу</a>{% endif %}
+      {% if payment.gift_id %}<a class="primary" href="{% url 'gift' payment.gift_id %}">Открыть сертификат</a>{% endif %}
+      {% if payment.paid_at %}<a class="outline" href="{% url 'payment-receipt' payment.pk %}">Подтверждение в PDF</a>{% endif %}
+    </div>
+  </div>
+
+  {% if refund %}
+    <div class="panel">
+      <h2>Возврат</h2>
+      <p>{{ refund.get_status_display }}</p>
+    </div>
+  {% elif can_refund %}
+    <form method="post" action="{% url 'payment-refund' payment.pk %}" class="card-form panel">
+      {% csrf_token %}
+      <h2>Возврат</h2>
+      {{ form }}
+      <button class="outline">Попросить вернуть деньги</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

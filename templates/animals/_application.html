@@ -1,0 +1,43 @@
+{# Одна заявка. can_review: можно принять решение. #}
+<article class="panel">
+  <span class="badge {{ application.status }}">{{ application.get_status_display }}</span>
+  <h2><a href="{% url 'animal' application.animal_id %}">{{ application.animal.name }}</a></h2>
+
+  <ul class="facts">
+    <li>Помощь: <b>{{ application.get_application_type_display }}</b></li>
+    {% if application.application_type == 'foster' %}
+      <li>Дней: <b>{{ application.duration_days }}</b></li>
+    {% endif %}
+    <li>Дата: <b>{{ application.created_at|date:"d.m.Y" }}</b></li>
+    <li>Заявитель: <b>{{ application.user.username }}</b></li>
+    <li>Телефон: <b>{{ application.phone }}</b></li>
+    <li>Адрес: <b>{{ application.address }}</b></li>
+  </ul>
+  <p>{{ application.experience|default:"" }}</p>
+  {% if application.admin_comment %}
+    <p><b>Комментарий:</b> {{ application.admin_comment }}</p>
+  {% endif %}
+
+  {% if application.followup and application.user == user %}
+    <a class="primary" href="{% url 'followup' application.followup.pk %}">План для нового дома</a>
+  {% endif %}
+
+  {% if application.status == 'pending' and application.user == user %}
+    <div class="actions">
+      <a class="outline" href="{% url 'application-edit' application.pk %}">Изменить заявку</a>
+      <form method="post" action="{% url 'application-withdraw' application.pk %}" data-confirm="Отозвать заявку?">
+        {% csrf_token %}
+        <button class="outline">Отозвать</button>
+      </form>
+    </div>
+  {% endif %}
+
+  {% if application.status == 'pending' and can_review %}
+    <form method="post" action="{% url 'application-review' application.pk %}" class="card-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      {{ review_form }}
+      <button class="primary">Сохранить решение</button>
+    </form>
+  {% endif %}
+</article>

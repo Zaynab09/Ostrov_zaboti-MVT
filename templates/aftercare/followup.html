@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{# owned: страницу открыл новый владелец. can_answer: сотрудник приюта или администратор. #}
+{% block title %}План для нового дома{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'animal' followup.animal_id %}">← {{ followup.animal.name }}</a>
+  <h1 class="form-title">План для нового дома</h1>
+  <p>Выполнено: <b>{{ done }} / {{ total }}</b></p>
+  <progress value="{{ done }}" max="{{ total }}"></progress>
+
+  <div class="actions">
+    {% if owned and followup.animal.shelter_id %}
+      <form method="post" action="{% url 'message-start' 'shelter' followup.animal.shelter_id %}">
+        {% csrf_token %}
+        <button class="outline">Написать приюту</button>
+      </form>
+    {% endif %}
+    {% if owned %}
+      <a class="outline" href="{% url 'clinic' %}">Консультация врача</a>
+    {% endif %}
+    {% if can_answer %}
+      <form method="post" action="{% url 'followup-finish' followup.pk %}">
+        {% csrf_token %}
+        <button class="outline">{{ followup.is_active|yesno:"Завершить сопровождение,Продолжить сопровождение" }}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="columns">
+    {% for group in groups %}
+      <div class="panel">
+        <h2>{{ group.title }}</h2>
+        <ul class="rows">
+          {% for step in group.steps %}
+            <li>
+              <div class="grow">
+                {% if step.done_at %}✓ {% endif %}<span>{{ step.title }}</span><br>
+                <small>до {{ step.due_on|date:"d.m.Y" }}</small>
+                {% if not step.done_at and step.due_on < today %}<span class="badge critical">Пора</span>{% endif %}
+              </div>
+              {% if owned %}
+                <form method="post" action="{% url 'followup-step' followup.pk step.pk %}">
+                  {% csrf_token %}
+                  <button class="outline">{% if step.done_at %}Вернуть{% else %}Готово{% endif %}</button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+
+    <div class="panel">
+      <h2>Рассказы и фото</h2>
+      {% for report in reports %}
+        <article class="comment">
+          <small class="muted">{{ report.created_at|date:"d.m.Y" }}</small>
+          <p>{{ report.text }}</p>
+          {% if report.photo %}
+            <img class="report-photo" src="{% url 'followup-photo' followup.pk report.pk %}" alt="" loading="lazy">
+          {% endif %}
+          {% if report.reply %}
+            <p><b>Ответ приюта:</b> {{ report.reply }}</p>
+          {% elif can_answer %}
+            <form method="post" action="{% url 'followup-answer' followup.pk 'report' report.pk %}" class="card-form">
+              {% csrf_token %}
+              {{ answer_form }}
+              <button class="outline">Ответить</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Здесь пока пусто.</p>
+      {% endfor %}
+      {% if owned %}
+        <form method="post" action="{% url 'followup-report' followup.pk %}" enctype="multipart/form-data" class="card-form">
+          {% csrf_token %}
+          {{ report_form }}
+          <button class="primary">Отправить</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>Помощь приюта</h2>
+      {% for item in help_requests %}
+        <article class="comment">
+          <span class="badge">{{ item.get_kind_display }}</span>
+          <p>{{ item.text }}</p>
+          {% if item.answer %}
+            <p><b>Ответ приюта:</b> {{ item.answer }}</p>
+          {% elif can_answer %}
+            <form method="post" action="{% url 'followup-answer' followup.pk 'help' item.pk %}" class="card-form">
+              {% csrf_token %}
+              {{ answer_form }}
+              <button class="outline">Ответить</button>
+            </form>
+          {% endif %}
+        </article>
+      {% endfor %}
+      {% if owned %}
+        <form method="post" action="{% url 'followup-help' followup.pk %}" class="card-form">
+          {% csrf_token %}
+          {{ help_form }}
+          <button class="primary">Попросить помощи</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

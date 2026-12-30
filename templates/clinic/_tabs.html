@@ -1,0 +1,8 @@
+<nav class="chips tabs">
+  <a href="{% url 'clinic' %}">Врачи</a>
+  <a href="{% url 'appointments' %}">Мои приёмы</a>
+  <a href="{% url 'pets' %}">Паспорта питомцев</a>
+  {% if user.role == 'doctor' %}
+    <a href="{% url 'doctor-me' %}">Анкета врача</a>
+  {% endif %}
+</nav>

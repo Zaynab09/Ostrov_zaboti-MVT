@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Нет доступа{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <h1 class="form-title">Нет доступа</h1>
+  <p class="muted">У вашей учётной записи нет прав на это действие.</p>
+  <a class="primary" href="{% url 'home' %}">На главную</a>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Диалог{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <a class="back-link" href="{% url 'messages' %}">← Сообщения</a>
+  <h1 class="form-title">{{ conversation.title }}</h1>
+  {% if conversation.url %}<a href="{{ conversation.url }}">Открыть страницу, о которой идёт речь</a>{% endif %}
+
+  <div class="panel chat-box" id="chat" data-id="{{ conversation.pk }}" data-me="{{ user.username }}">
+    {% for message in chat %}
+      <div class="bubble {% if message.author == user %}mine{% endif %}">
+        <small>{{ message.author.username }} · {{ message.created_at|date:"d.m.Y H:i" }}</small>
+        <p>{{ message.text }}</p>
+        {% if message.author != user %}
+          <form method="post" action="{% url 'message-complain' message.pk %}" data-confirm="Пожаловаться на это сообщение?">
+            {% csrf_token %}
+            <button class="link-button">Пожаловаться</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="card-form" id="chat-form">
+    {% csrf_token %}
+    <div class="form-row">
+      <label for="text">Сообщение</label>
+      <textarea name="text" id="text" rows="3" maxlength="2000" required></textarea>
+    </div>
+    <p class="field-error" id="chat-note" role="alert"></p>
+    <button class="primary">Отправить</button>
+  </form>
+
+  <h2>Собеседники</h2>
+  <ul class="rows">
+    {% for person in people %}
+      <li>
+        <b>{{ person.username }}</b>
+        <form method="post" action="{% url 'message-block' person.pk %}">
+          {% csrf_token %}
+          <button class="outline">{% if person.pk in blocked %}Разблокировать{% else %}Заблокировать{% endif %}</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Запись на приём{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <a class="back-link" href="{% url 'doctor' doctor.pk %}">← {{ doctor.user.username }}</a>
+  <h1 class="form-title">Запись на приём</h1>
+  <p class="muted">{{ doctor.specialization }} · {{ doctor.consultation_price|money }}</p>
+
+  <div class="panel">
+    <h2>Расписание приёма</h2>
+    <ul class="rows">
+      {% for day in schedules %}
+        <li>
+          <span>{{ day.get_day_of_week_display }}</span>
+          <span>{{ day.start_time|date:"H:i" }}–{{ day.end_time|date:"H:i" }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <form method="post" class="card-form panel">
+    {% csrf_token %}
+    {{ form }}
+    <button class="primary">Записаться</button>
+  </form>
+</section>
+{% endblock %}

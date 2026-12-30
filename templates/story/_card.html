@@ -1,0 +1,14 @@
+<article class="card">
+  <a class="card-photo" href="{% url 'story' story.pk %}">
+    {% if story.photo %}<img src="{{ story.photo.url }}" alt="" loading="lazy">{% else %}📖{% endif %}
+  </a>
+  <div class="card-copy">
+    <small>{{ story.author.username }} · {{ story.created_at|date:"d.m.Y" }}</small>
+    <h3><a href="{% url 'story' story.pk %}">{{ story.title }}</a></h3>
+    {% if not story.is_approved %}<span class="badge">Скрыта</span>{% endif %}
+    <p>{{ story.content }}</p>
+    {% if story.likes_total is not None %}
+      <small>♥ {{ story.likes_total }} · 💬 {{ story.comments_total }}</small>
+    {% endif %}
+  </div>
+</article>

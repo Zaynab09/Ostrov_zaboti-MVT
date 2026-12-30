@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{# Одна страница для всех форм «добавить» и «изменить». Заголовок и форму передаёт view. #}
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+  {% if form.latitude %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  {% if back %}<a class="back-link" href="{{ back }}">← Назад</a>{% endif %}
+  <h1 class="form-title">{{ title }}</h1>
+  {% if intro %}<p class="muted">{{ intro }}</p>{% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="card-form panel">
+    {% csrf_token %}
+    {{ form }}
+
+    {% if form.latitude %}
+      <p class="muted">Нажмите на карту, чтобы выбрать место</p>
+      <div class="picker-map" id="picker-map"></div>
+    {% endif %}
+
+    <button class="primary">{{ submit|default:"Сохранить" }}</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  {% if form.latitude %}
+    <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+    <script src="{% static 'js/tiles.js' %}"></script>
+    <script src="{% static 'js/picker.js' %}"></script>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% load site %}
+<article class="card product">
+  <a class="card-photo" href="{% url 'product' product.pk %}">
+    {% if product.image %}<img src="{{ product.image.url }}" alt="" loading="lazy">{% else %}🛍{% endif %}
+  </a>
+  <div class="card-copy">
+    <small>{{ product.category.name }}</small>
+    <h3><a href="{% url 'product' product.pk %}">{{ product.title }}</a></h3>
+    {% if product.reviews_total %}
+      <small><span class="stars">{{ product.rating|stars }}</span> {{ product.reviews_total }}</small>
+    {% endif %}
+    <b class="price">{{ product.price|money }}</b>
+
+    <div class="actions">
+      {% if product.is_active and not product.in_stock %}
+        <span class="badge">Нет в наличии</span>
+      {% elif product.is_active %}
+        <form method="post" action="{% url 'cart-add' product.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="primary">В корзину</button>
+        </form>
+      {% else %}
+        <span class="badge">Снят с продажи</span>
+      {% endif %}
+      <form method="post" action="{% url 'product-favorite' product.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="outline" title="В избранное">{% if product.pk in favorites %}♥{% else %}♡{% endif %}</button>
+      </form>
+    </div>
+  </div>
+</article>

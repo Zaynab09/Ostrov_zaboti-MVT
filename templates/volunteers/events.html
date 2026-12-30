@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{# grid: недели месяца, в каждой неделе семь дней, у каждого дня свои мероприятия. #}
+{% block title %}Календарь{% endblock %}
+
+{% block content %}
+<section class="service">
+  <h1 class="form-title">Календарь</h1>
+  {% include "volunteers/_tabs.html" %}
+
+  <div class="split">
+    <a class="outline" href="?month={{ previous }}" title="Предыдущий месяц">←</a>
+    <h2>{{ month|date:"m.Y" }}</h2>
+    <a class="outline" href="?month={{ following }}" title="Следующий месяц">→</a>
+  </div>
+  {% if is_staff %}
+    <a class="outline" href="{% url 'volunteer-event-add' %}">+ Новое мероприятие</a>
+  {% endif %}
+
+  <div class="calendar-wrap">
+    <table class="calendar">
+      <tr>
+        {% for name in days %}<th>{{ name }}</th>{% endfor %}
+      </tr>
+      {% for week in grid %}
+        <tr>
+          {% for day in week %}
+            <td class="{% if day.other %}other{% endif %} {% if day.today %}today{% endif %}">
+              <span>{{ day.date.day }}</span>
+              {% for event in day.events %}
+                <a href="{% url 'volunteer-event' event.pk %}">{{ event.title }}</a>
+              {% endfor %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="cards wide">
+    {% for event in events %}
+      <article class="panel">
+        <span class="badge {{ event.status }}">{{ event.get_status_display }}</span>
+        <h3><a href="{% url 'volunteer-event' event.pk %}">{{ event.title }}</a></h3>
+        <p class="muted">{{ event.starts_at|date:"d.m.Y H:i" }} · {{ event.district }}</p>
+        <p>Записались: {{ event.registered_count }} / {{ event.capacity }}</p>
+      </article>
+    {% empty %}
+      <p class="empty">В этом месяце мероприятий нет.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

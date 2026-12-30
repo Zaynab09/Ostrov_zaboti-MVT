@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}История и сертификаты{% endblock %}
+
+{% block content %}
+<section class="service">
+  <h1 class="form-title">История и сертификаты</h1>
+  {% include "volunteers/_tabs.html" %}
+
+  {% if is_staff %}{{ filter }}{% endif %}
+
+  <p class="price big">Баллы: {{ total }}</p>
+  <div class="panel">
+    <ul class="rows">
+      {% for row in rows %}
+        <li>
+          <div>
+            <b>{{ row.certificate.activity_title }}</b><br>
+            <small>{{ row.confirmed_at|date:"d.m.Y" }} · {{ row.certificate.shelter_name }} · {{ row.certificate.recipient_name }}</small>
+          </div>
+          <span>+{{ row.points }}</span>
+          <a class="outline" href="{% url 'volunteer-certificate' row.certificate.number %}">Сертификат PDF</a>
+        </li>
+      {% empty %}
+        <li class="muted">Здесь пока пусто.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

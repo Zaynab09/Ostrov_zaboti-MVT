@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load site %}
+{# Заменяет страницу банка, пока настоящая оплата не подключена. #}
+{% block title %}Учебная оплата{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <h1 class="form-title">Учебная оплата</h1>
+  <div class="panel">
+    <p>{{ payment.title }}</p>
+    <p class="price big">{{ payment.amount|money }}</p>
+    <p class="muted">Деньги не списываются. Данные карты вводить не нужно.</p>
+    {% if payment.status == 'new' %}
+      <form method="post" class="actions">
+        {% csrf_token %}
+        <button class="primary" name="result" value="paid">Оплатить</button>
+        <button class="outline" name="result" value="failed">Отклонить оплату</button>
+      </form>
+    {% else %}
+      <a class="outline" href="{% url 'payment' payment.pk %}">Открыть платёж</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

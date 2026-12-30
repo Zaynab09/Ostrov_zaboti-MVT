@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}QR-паспорт{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'pet' pet.pk %}">← {{ pet.name }}</a>
+  <h1 class="form-title">QR-паспорт</h1>
+
+  <div class="columns">
+    <form method="post" class="card-form panel">
+      {% csrf_token %}
+      {{ form }}
+      <button class="primary">Сохранить</button>
+    </form>
+
+    <div class="panel qr-box">
+      <img src="{% url 'passport-qr' pet.pk 'svg' %}" alt="QR" width="230" height="230">
+      {% if saved.published %}
+        <p><a href="{{ url }}">Открыть публичную карточку</a></p>
+      {% else %}
+        <p class="field-error">Карточка не опубликована. По QR-коду она не откроется.</p>
+      {% endif %}
+      <div class="actions">
+        <a class="outline" href="{% url 'passport-qr' pet.pk 'png' %}?download">PNG</a>
+        <a class="outline" href="{% url 'passport-qr' pet.pk 'svg' %}?download">SVG</a>
+      </div>
+      <p class="muted">Распечатайте код и прикрепите к адреснику. Медкарта по нему не видна.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

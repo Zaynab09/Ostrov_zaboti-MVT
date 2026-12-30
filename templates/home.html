@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<section class="island-hero">
+  <div class="hero-copy">
+    <h1>Островок<br><em>Заботы</em></h1>
+    <p>Дай шанс на счастливую жизнь тем, кто больше всего в этом нуждается.</p>
+    <div class="actions">
+      <a class="primary" href="{% url 'animals' %}">Выбрать питомца</a>
+      <a class="outline" href="#care">Как позаботиться</a>
+    </div>
+  </div>
+  <img class="hero-photo" src="{% static 'island/together.webp' %}" alt="">
+</section>
+
+<section class="quick-links">
+  <a href="{% url 'animals' %}">
+    <strong>{{ counts.animals }}</strong>
+    <span>Питомцев ждут помощи</span>
+  </a>
+  <a href="{% url 'animals' %}?status=adopted">
+    <strong>{{ counts.homes }}</strong>
+    <span>Уже нашли дом</span>
+  </a>
+  <a href="{% url 'shelters' %}">
+    <strong>{{ counts.shelters }}</strong>
+    <span>Приютов на платформе</span>
+  </a>
+</section>
+
+<section class="service home-block">
+  <div class="section-heading">
+    <h2>Наши подопечные</h2>
+    <a class="outline" href="{% url 'animals' %}">Все животные</a>
+  </div>
+  <div class="cards">
+    {% for animal in pets %}
+      {% include "animals/_card.html" %}
+    {% empty %}
+      <p class="empty">Анкет пока нет.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="care" id="care">
+  <div>
+    <h2>Как позаботиться</h2>
+    <p>Выберите то, что вам по силам.</p>
+    <div class="care-photos">
+      <img src="{% static 'island/stories/family.webp' %}" alt="Семья гладит собаку дома">
+      <img src="{% static 'island/stories/first-touch.webp' %}" alt="Щенок на ладонях">
+      <img src="{% static 'island/stories/whole-world.webp' %}" alt="Собака в заботливых руках">
+    </div>
+  </div>
+  <div>
+    <a href="{% url 'animals' %}?status=looking_for_home">
+      <div>
+        <h3>Забрать домой</h3>
+        <p>Познакомьтесь с питомцем и отправьте заявку.</p>
+      </div>
+      <span>→</span>
+    </a>
+    <a href="{% url 'animals' %}?status=needs_foster">
+      <div>
+        <h3>Временный дом</h3>
+        <p>Приютите питомца на несколько недель.</p>
+      </div>
+      <span>→</span>
+    </a>
+    <a href="{% url 'lost-found' %}">
+      <div>
+        <h3>Потеряшки</h3>
+        <p>Помогите питомцу вернуться домой.</p>
+      </div>
+      <span>→</span>
+    </a>
+    <a href="{% url 'volunteers' %}">
+      <div>
+        <h3>Стать волонтёром</h3>
+        <p>Перевозка, выгул, фото и помощь приютам.</p>
+      </div>
+      <span>→</span>
+    </a>
+  </div>
+</section>
+
+{% if notices %}
+<section class="service home-block">
+  <div class="section-heading">
+    <h2>Сейчас ищут</h2>
+    <a class="outline" href="{% url 'lost-found' %}">Все объявления</a>
+  </div>
+  <div class="cards">
+    {% for notice in notices %}
+      {% include "animals/_notice.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if stories %}
+<section class="service home-block">
+  <div class="section-heading">
+    <h2>Добрые истории</h2>
+    <a class="outline" href="{% url 'stories' %}">Все истории</a>
+  </div>
+  <div class="cards">
+    {% for story in stories %}
+      {% include "story/_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Мои приёмы{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Приёмы" text="Записи к врачам и их статус." photo="island/bruno.webp" %}
+  {% include "clinic/_tabs.html" %}
+
+  {% for appointment in appointments %}
+    <article class="panel">
+      <span class="badge {{ appointment.status }}">{{ appointment.get_status_display }}</span>
+      <h3>{{ appointment.pet.name }} · {{ appointment.appointment_date|date:"d.m.Y H:i" }}</h3>
+      <p>Врач: <a href="{% url 'doctor' appointment.doctor_id %}">{{ appointment.doctor.user.username }}</a></p>
+      {% if appointment.can_update %}
+        <p>Владелец: <b>{{ appointment.patient.username }}</b></p>
+      {% endif %}
+
+      {% if appointment.medical_access %}
+        <p>{{ appointment.complaint }}</p>
+        {% if appointment.doctor_notes %}
+          <p><b>Заключение врача:</b></p>
+          <p class="prose">{{ appointment.doctor_notes }}</p>
+        {% endif %}
+        <a href="{% url 'pet' appointment.pet_id %}">Медкарта</a>
+      {% else %}
+        <p class="muted">Медицинские данные видны после того, как владелец откроет доступ.</p>
+      {% endif %}
+
+      <div class="actions">
+        {% if appointment.can_update %}
+          <a class="primary" href="{% url 'appointment-update' appointment.pk %}">Обновить приём</a>
+        {% endif %}
+        {% if appointment.can_cancel %}
+          <form method="post" action="{% url 'appointment-cancel' appointment.pk %}" data-confirm="Отменить запись?">
+            {% csrf_token %}
+            <button class="outline">Отменить запись</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <p class="empty">Записей пока нет. <a href="{% url 'clinic' %}">Выбрать врача</a></p>
+  {% endfor %}
+</section>
+{% endblock %}

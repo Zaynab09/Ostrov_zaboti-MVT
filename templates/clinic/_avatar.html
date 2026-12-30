@@ -1,0 +1,5 @@
+{% if doctor.photo %}
+  <img class="avatar" src="{{ doctor.photo.url }}" alt="">
+{% else %}
+  <span class="avatar letter">{{ doctor.user.username|slice:":1"|upper }}</span>
+{% endif %}

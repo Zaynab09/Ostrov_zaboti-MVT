@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% load site %}
+{# Медкарта. owned = True, если страницу открыл владелец питомца. #}
+{% block title %}Медкарта{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'pets' %}">← Паспорта питомцев</a>
+
+  <div class="panel person">
+    {% if pet.photo %}
+      <img class="avatar big" src="{% url 'pet-photo' pet.pk %}" alt="">
+    {% else %}
+      <span class="avatar big letter">🐾</span>
+    {% endif %}
+    <div>
+      <h1 class="form-title">{{ pet.name }}</h1>
+      <ul class="facts">
+        <li>Вид: <b>{{ pet.get_species_display }}</b></li>
+        <li>Порода: <b>{{ pet.breed|default:"Не указано" }}</b></li>
+        <li>Пол: <b>{{ pet.get_gender_display|default:"Не указано" }}</b></li>
+        <li>Возраст: <b>{{ pet.age_months|age }}</b></li>
+        <li>Вес в кг: <b>{{ pet.weight_kg|default:"Не указано" }}</b></li>
+      </ul>
+      <a class="outline" href="{% url 'pet-summary' pet.pk %}">Справка в PDF</a>
+      {% if owned %}
+        <div class="actions">
+          <a class="primary" href="{% url 'passport-settings' pet.pk %}">QR-паспорт</a>
+          <a class="outline" href="{% url 'clinic' %}">Записаться к врачу</a>
+          <a class="outline" href="{% url 'pet-edit' pet.pk %}">Редактировать</a>
+          <form method="post" action="{% url 'pet-delete' pet.pk %}" data-confirm="Удалить питомца вместе с медкартой и приёмами?">
+            {% csrf_token %}
+            <button class="outline">Удалить</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="columns">
+
+    <div class="panel">
+      <h2>Прививки</h2>
+      <ul class="rows">
+        {% for vaccination in vaccinations %}
+          <li>
+            <div>
+              <b>{{ vaccination.vaccine_name }}</b><br>
+              <small>{{ vaccination.date_given|date:"d.m.Y" }}</small>
+              {% if vaccination.next_due_date %}
+                <small>→ следующая {{ vaccination.next_due_date|date:"d.m.Y" }}</small>
+              {% endif %}
+              <p>{{ vaccination.notes|default:"" }}</p>
+            </div>
+            {% if owned %}
+              <a href="{% url 'vaccination-edit' pet.pk vaccination.pk %}" title="Редактировать">✎</a>
+              <form method="post" action="{% url 'vaccination-delete' pet.pk vaccination.pk %}" data-confirm="Удалить запись?">
+                {% csrf_token %}
+                <button class="outline" title="Удалить">×</button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">Прививки пока не указаны</li>
+        {% endfor %}
+      </ul>
+      {% if can_write %}
+        <a class="outline" href="{% url 'vaccination-add' pet.pk %}">+ Добавить прививку</a>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>Записи и документы</h2>
+      <ul class="rows">
+        {% for record in records %}
+          <li>
+            <div>
+              <small>{{ record.get_kind_display }} · {% if record.happened_on %}{{ record.happened_on|date:"d.m.Y" }}{% else %}{{ record.created_at|date:"d.m.Y" }}{% endif %}{% if record.author and record.author != pet.owner %} · <span>врач</span> {{ record.author.username }}{% endif %}</small><br>
+              <b>{{ record.title }}</b>
+              <p class="prose">{{ record.notes }}</p>
+              {% if record.remind_on %}<small>Напомним {{ record.remind_on|date:"d.m.Y" }}</small><br>{% endif %}
+              {% if record.document %}
+                <a href="{% url 'record-document' pet.pk record.pk %}">Скачать документ</a>
+              {% endif %}
+            </div>
+            {% if record.author == user or owned and not record.author %}
+              <a href="{% url 'record-edit' pet.pk record.pk %}" title="Редактировать">✎</a>
+            {% endif %}
+            {% if owned %}
+              <form method="post" action="{% url 'record-delete' pet.pk record.pk %}" data-confirm="Удалить запись?">
+                {% csrf_token %}
+                <button class="outline" title="Удалить">×</button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+      {% if can_write %}
+        <a class="outline" href="{% url 'record-add' pet.pk %}">+ Добавить запись</a>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>История веса</h2>
+      <ul class="rows">
+        {% for weight in weights %}
+          <li>
+            <small>{{ weight.measured_on|date:"d.m.Y" }}</small>
+            <b>{{ weight.weight_kg|floatformat:2 }} кг</b>
+            {% if weight.change %}<small>{% if weight.change > 0 %}+{% endif %}{{ weight.change|floatformat:2 }}</small>{% endif %}
+            {% if owned %}
+              <form method="post" action="{% url 'weight-delete' pet.pk weight.pk %}" data-confirm="Удалить запись?">
+                {% csrf_token %}
+                <button class="outline" title="Удалить">×</button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+      {% if can_write %}
+        <a class="outline" href="{% url 'weight-add' pet.pk %}">+ Добавить вес</a>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>Приёмы</h2>
+      <ul class="rows">
+        {% for appointment in appointments %}
+          <li>
+            <div>
+              <b>{{ appointment.appointment_date|date:"d.m.Y H:i" }}</b> · {{ appointment.get_status_display }}<br>
+              {{ appointment.doctor.user.username }}
+              <p>{{ appointment.complaint }}</p>
+              {% if appointment.doctor_notes %}
+                <b>Заключение врача:</b>
+                <p>{{ appointment.doctor_notes }}</p>
+              {% endif %}
+            </div>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if owned %}
+    <div class="panel">
+      <h2>Доступ к медкарте</h2>
+      <p class="muted">Откройте карту врачу или родственнику на время.</p>
+      <ul class="rows">
+        {% for grant in grants %}
+          <li>
+            <b>{{ grant.user.username }}</b>
+            <small>до {{ grant.expires_at|date:"d.m.Y" }}{% if grant.can_write %} · <span>ведёт записи</span>{% endif %}</small>
+            <form method="post" action="{% url 'grant-delete' pet.pk grant.pk %}">
+              {% csrf_token %}
+              <button class="outline">Закрыть доступ</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{% url 'grant-add' pet.pk %}" class="card-form">
+        {% csrf_token %}
+        {{ grant_form }}
+        <button class="primary">Открыть доступ</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Сообщения от нашедших</h2>
+      <ul class="rows">
+        {% for report in reports %}
+          <li>
+            <div>
+              <small>{{ report.created_at|date:"d.m.Y H:i" }}</small>
+              <p>{{ report.message }}</p>
+              <b>{{ report.phone }}</b>
+            </div>
+            {% if report.map_link %}
+              <a class="outline" href="{{ report.map_link }}" target="_blank">На карте</a>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

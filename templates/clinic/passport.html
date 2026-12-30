@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load site static %}
+{# Эту страницу видит любой, кто отсканировал QR-код. Что показать, решает владелец (config.show_...). #}
+{% block title %}Паспорт питомца{% endblock %}
+
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <div class="panel passport {% if config.missing %}missing{% endif %}">
+    {% if config.missing %}
+      <p class="alert-line">Питомец пропал. Помогите ему вернуться домой!</p>
+    {% endif %}
+    {% if config.show_photo and pet.photo %}
+      <img class="wide-photo" src="{% url 'pet-passport-photo' pet.public_slug %}" alt="{{ pet.name }}">
+    {% endif %}
+
+    <h1 class="form-title">{{ pet.name }}</h1>
+
+    <ul class="facts">
+      {% if config.show_details %}
+        <li>Вид: <b>{{ pet.get_species_display }}</b></li>
+        <li>Порода: <b>{{ pet.breed|default:"Не указано" }}</b></li>
+        <li>Пол: <b>{{ pet.get_gender_display|default:"Не указано" }}</b></li>
+        <li>Возраст: <b>{{ pet.age_months|age }}</b></li>
+      {% endif %}
+      {% if config.show_microchip and config.microchip %}
+        <li>Номер микрочипа: <b>{{ config.microchip }}</b></li>
+      {% endif %}
+      {% if config.missing %}
+        <li>Пропал: <b>{{ config.missing_since|date:"d.m.Y" }}, {{ config.missing_area }}</b></li>
+      {% endif %}
+      {% if config.missing and config.reward %}
+        <li>Вознаграждение: <b>{{ config.reward|money }}</b></li>
+      {% endif %}
+    </ul>
+    {% if config.show_details %}<p>{{ config.identifying_marks }}</p>{% endif %}
+    {% if config.missing %}<p>{{ config.missing_comment }}</p>{% endif %}
+
+    {% if config.show_phone and config.phone %}
+      <a class="primary" href="tel:{{ config.phone }}">Позвонить {{ config.phone }}</a>
+    {% endif %}
+  </div>
+
+  {% if config.accept_reports %}
+    <form method="post" class="card-form panel">
+      {% csrf_token %}
+      <h2>Нашли питомца?</h2>
+      {{ form }}
+      <button class="primary">Сообщить владельцу</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/passport.js' %}"></script>
+{% endblock %}

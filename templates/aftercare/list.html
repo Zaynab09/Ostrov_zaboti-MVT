@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Питомец в новом доме{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <h1 class="form-title">Питомец в новом доме</h1>
+  <div class="panel">
+    <ul class="rows">
+      {% for followup in followups %}
+        <li>
+          <a href="{% url 'followup' followup.pk %}">{{ followup.animal.name }}</a>
+          <small>{{ followup.started_on|date:"d.m.Y" }}</small>
+        </li>
+      {% empty %}
+        <li class="muted">План появится, когда приют одобрит вашу заявку.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

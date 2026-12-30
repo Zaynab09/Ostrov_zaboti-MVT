@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Подопечные{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "crm/_tabs.html" with title="Подопечные" %}
+  <a class="outline" href="{% url 'crm-intake-add' shelter.pk %}">+ Новое поступление</a>
+
+  <div class="panel">
+    <ul class="rows">
+      {% for animal in animals %}
+        <li>
+          <a href="{% url 'crm-animal' shelter.pk animal.pk %}">{{ animal.name }}</a>
+          <small>{{ animal.get_species_display }} · {{ animal.age_months|age }}</small>
+          <span class="badge {{ animal.status }}">{{ animal.get_status_display }}</span>
+        </li>
+      {% empty %}
+        <li class="muted">Анкет пока нет.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

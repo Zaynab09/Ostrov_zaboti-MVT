@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}История{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <a class="back-link" href="{% url 'stories' %}">← Истории</a>
+  {% if story.photo %}<img class="wide-photo" src="{{ story.photo.url }}" alt="">{% endif %}
+
+  <h1 class="form-title">{{ story.title }}</h1>
+  {% if not story.is_approved %}<span class="badge">Скрыта</span>{% endif %}
+  <p class="muted">{{ story.author.username }} · {{ story.created_at|date:"d.m.Y" }}</p>
+  {% if story.animal %}
+    <p><a href="{% url 'animal' story.animal_id %}">🐾 {{ story.animal.name }}</a></p>
+  {% endif %}
+  <div class="prose">{{ story.content }}</div>
+
+  <div class="actions">
+    <form method="post" action="{% url 'story-like' story.pk %}">
+      {% csrf_token %}
+      <button class="outline" title="Нравится">{{ is_liked|yesno:"♥,♡" }} {{ story.likes_total }}</button>
+    </form>
+    {% if can_edit %}
+      <a class="outline" href="{% url 'story-edit' story.pk %}">Редактировать</a>
+      <a class="outline" href="{% url 'story-delete' story.pk %}">Удалить</a>
+    {% endif %}
+    {% if is_site_admin %}
+      <form method="post" action="{% url 'story-moderate' story.pk %}">
+        {% csrf_token %}
+        <button class="outline">{{ story.is_approved|yesno:"Скрыть историю,Опубликовать" }}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <h2 id="comments">Комментарии · {{ comments|length }}</h2>
+  {% for comment in comments %}
+    <article class="comment">
+      <b>{{ comment.author.username }}</b>
+      <small class="muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+      <p class="prose">{{ comment.text }}</p>
+    </article>
+  {% endfor %}
+
+  {% if user.is_authenticated %}
+    <form method="post" class="card-form">
+      {% csrf_token %}
+      {{ form }}
+      <button class="primary">Отправить</button>
+    </form>
+  {% else %}
+    <a class="outline" href="{% url 'login' %}?next={{ request.path }}">Войдите, чтобы оставить комментарий</a>
+  {% endif %}
+</section>
+{% endblock %}

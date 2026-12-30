@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Врач{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'clinic' %}">← Врачи</a>
+
+  <div class="columns">
+    <div class="panel">
+      <div class="person">
+        {% include "clinic/_avatar.html" %}
+        <div>
+          <h1 class="form-title">{{ doctor.user.username }}</h1>
+          <p class="muted">{{ doctor.specialization }}</p>
+        </div>
+      </div>
+      <p>{{ doctor.bio|default:"" }}</p>
+
+      <ul class="facts">
+        <li>Стаж, лет: <b>{{ doctor.experience_years }}</b></li>
+        <li>Стоимость приёма: <b>{{ doctor.consultation_price|money }}</b></li>
+        <li>Адрес клиники: <b>{{ doctor.clinic_address|default:"Не указано" }}</b></li>
+        <li>Телефон: <b>{{ doctor.phone|default:"Не указано" }}</b></li>
+        <li>Выезд на дом: <b>{{ doctor.home_visit|yesno:"Да,Нет" }}</b></li>
+      </ul>
+
+      <div class="actions">
+        {% if doctor.is_available %}
+          <a class="primary" href="{% url 'book' doctor.pk %}">Записаться</a>
+        {% else %}
+          <span class="badge">Временно не принимает</span>
+        {% endif %}
+        {% if user.is_authenticated and doctor.user != user %}
+          <form method="post" action="{% url 'message-start' 'doctor' doctor.pk %}">
+            {% csrf_token %}
+            <button class="outline">Написать</button>
+          </form>
+        {% endif %}
+        {% if can_edit %}
+          <a class="outline" href="{% url 'doctor-edit' doctor.pk %}">Редактировать</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Расписание приёма</h2>
+      <ul class="rows">
+        {% for day in schedules %}
+          <li>
+            <span>{{ day.get_day_of_week_display }}</span>
+            <b>{{ day.start_time|date:"H:i" }}–{{ day.end_time|date:"H:i" }}</b>
+            {% if can_edit %}
+              <form method="post" action="{% url 'schedule-delete' doctor.pk day.day_of_week %}">
+                {% csrf_token %}
+                <button class="outline" title="Удалить">×</button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">Расписание не указано.</li>
+        {% endfor %}
+      </ul>
+      {% if can_edit %}
+        <a class="outline" href="{% url 'doctor-schedule' doctor.pk %}">Изменить расписание</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <h2>Отзывы{% if rating %} · {{ rating|floatformat:1 }} ★{% endif %}</h2>
+  {% for review in reviews %}
+    <article class="comment">
+      <b>{{ review.user.username }}</b>
+      <span class="stars">{{ review.rating|stars }}</span>
+      <p>{{ review.comment|default:"" }}</p>
+    </article>
+  {% empty %}
+    <p class="muted">Отзывов пока нет</p>
+  {% endfor %}
+
+  {% if can_review %}
+    <form method="post" class="card-form panel">
+      {% csrf_token %}
+      {{ form }}
+      <button class="primary">Оставить отзыв</button>
+    </form>
+  {% else %}
+    <p class="muted">Отзыв можно оставить один раз после завершённого приёма.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Сообщения{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <h1 class="form-title">Сообщения</h1>
+  <p class="muted">Телефон и почта собеседника не показываются. Начать диалог можно со страницы приюта, врача или объявления.</p>
+
+  <div class="actions">
+    {% if is_site_admin %}
+      <a class="outline" href="{% url 'moderation' %}">Жалобы{% if complaints %} · {{ complaints }}{% endif %}</a>
+    {% else %}
+      <form method="post" action="{% url 'message-start' 'support' 0 %}">
+        {% csrf_token %}
+        <button class="outline">Написать администрации</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <ul class="rows">
+      {% for row in rows %}
+        <li>
+          <a href="{% url 'conversation' row.conversation_id %}">{{ row.conversation.title }}</a>
+          {% if row.unread %}<span class="badge approved">Новое</span>{% endif %}
+          <small>{{ row.conversation.updated_at|date:"d.m.Y H:i" }}</small>
+        </li>
+      {% empty %}
+        <li class="muted">Сообщений пока нет.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if blocks %}
+    <div class="panel">
+      <h2>Заблокированные</h2>
+      <ul class="rows">
+        {% for item in blocks %}
+          <li>
+            <b>{{ item.blocked.username }}</b>
+            <form method="post" action="{% url 'message-block' item.blocked_id %}">
+              {% csrf_token %}
+              <button class="outline">Разблокировать</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

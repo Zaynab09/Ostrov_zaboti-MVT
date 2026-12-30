@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<section class="service">
+
+  <div class="panel profile-head">
+    {% if profile.avatar %}
+      <img class="avatar" src="{% url 'profile-photo' %}" alt="">
+    {% else %}
+      <span class="avatar letter">{{ user.username|slice:":1"|upper }}</span>
+    {% endif %}
+    <div>
+      <h1>{{ user.username }}</h1>
+      <p class="muted">{{ user.email }}{% if user.role != 'user' %} · {{ user.get_role_display }}{% endif %}</p>
+      <p>{{ profile.bio|default:"" }}</p>
+      <div class="actions">
+        <a class="outline" href="{% url 'profile-edit' %}">Настройки профиля</a>
+        <a class="outline" href="{% url 'password-change' %}">Сменить пароль</a>
+        <a class="outline" href="{% url 'messages' %}">Сообщения</a>
+        <a class="outline" href="{% url 'notifications' %}">Уведомления</a>
+        <a class="outline" href="{% url 'payments' %}">Мои платежи</a>
+        <a class="outline" href="{% url 'bonuses' %}">Баллы и подарки</a>
+        {% if has_shelter_crm %}
+          <a class="outline" href="{% url 'crm' %}">Кабинет приюта</a>
+        {% endif %}
+        {% if user.role == 'doctor' %}
+          <a class="outline" href="{% url 'doctor-me' %}">Анкета врача</a>
+        {% endif %}
+        {% if user.is_staff %}
+          <a class="outline" href="{% url 'admin:index' %}">Админ-панель</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="outline">Выйти</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <a href="{% url 'orders' %}"><strong>{{ stats.orders }}</strong> Заказы</a>
+    <a href="{% url 'appointments' %}"><strong>{{ stats.visits }}</strong> Приёмы</a>
+    <a href="{% url 'applications' %}"><strong>{{ stats.applications }}</strong> Заявки</a>
+    <a href="#favorites"><strong>{{ stats.favorites }}</strong> Избранное</a>
+  </div>
+
+  <div class="columns">
+
+    <div class="panel" id="favorites">
+      <h2>Избранное</h2>
+      <ul class="rows">
+        {% for animal in saved_animals %}
+          <li>
+            <a href="{% url 'animal' animal.pk %}">{{ animal.name }}</a>
+            <small>{{ animal.get_status_display }}</small>
+          </li>
+        {% endfor %}
+        {% for favorite in favorites %}
+          <li>
+            <a href="{% url 'product' favorite.product_id %}">{{ favorite.product.title }}</a>
+            <small>{{ favorite.product.price|money }}</small>
+          </li>
+        {% endfor %}
+        {% if not stats.favorites %}<li class="muted">Здесь пока пусто.</li>{% endif %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Мои питомцы</h2>
+      <ul class="rows">
+        {% for pet in pets %}
+          <li>
+            <a href="{% url 'pet' pet.pk %}">{{ pet.name }}</a>
+            <small>{{ pet.get_species_display }} · {{ pet.age_months|age }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+      <a class="outline" href="{% url 'pets' %}">Медкарты и QR-паспорта</a>
+    </div>
+
+    <div class="panel">
+      <h2>Приёмы</h2>
+      <ul class="rows">
+        {% for visit in visits %}
+          <li>
+            <a href="{% url 'appointments' %}">{{ visit.pet.name }} · {{ visit.doctor.user.username }}</a>
+            <small>{{ visit.appointment_date|date:"d.m.Y H:i" }} · {{ visit.get_status_display }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Заказы</h2>
+      <ul class="rows">
+        {% for order in orders %}
+          <li>
+            <a href="{% url 'order' order.pk %}">Заказ №{{ order.pk }}</a>
+            <small>{{ order.total_price|money }} · {{ order.get_status_display }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Заявки</h2>
+      <ul class="rows">
+        {% for application in applications %}
+          <li>
+            <a href="{% url 'applications' %}">{{ application.animal.name }}</a>
+            <small>{{ application.get_application_type_display }} · {{ application.get_status_display }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Мои объявления</h2>
+      <ul class="rows">
+        {% for animal in animals %}
+          <li>
+            <a href="{% url 'animal' animal.pk %}">{{ animal.name }}</a>
+            <small>{{ animal.get_status_display }}</small>
+          </li>
+        {% endfor %}
+        {% for notice in notices %}
+          <li>
+            <a href="{% url 'notice' notice.pk %}">{{ notice.title }}</a>
+            <small>{% if notice.is_resolved %}Поиск завершён{% else %}{{ notice.get_post_type_display }}{% endif %}</small>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="actions">
+        <a class="outline" href="{% url 'my-animals' %}">Мои анкеты</a>
+        <a class="outline" href="{% url 'my-notices' %}">Мои поиски</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Мои истории</h2>
+      <ul class="rows">
+        {% for story in stories %}
+          <li>
+            <a href="{% url 'story' story.pk %}">{{ story.title }}</a>
+            <small>{{ story.is_approved|yesno:"Опубликована,Скрыта" }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+      <a class="outline" href="{% url 'my-stories' %}">Все мои истории</a>
+    </div>
+
+    <div class="panel">
+      <h2>Отзывы и комментарии</h2>
+      <ul class="rows">
+        {% for comment in comments %}
+          <li>
+            <a href="{% url 'story' comment.story_id %}">{{ comment.story.title }}</a>
+            <small>{{ comment.text|truncatechars:80 }}</small>
+          </li>
+        {% endfor %}
+        {% for review in product_reviews %}
+          <li>
+            <a href="{% url 'product' review.product_id %}">{{ review.product.title }}</a>
+            <small>{{ review.rating|stars }}</small>
+          </li>
+        {% endfor %}
+        {% for review in doctor_reviews %}
+          <li>
+            <a href="{% url 'doctor' review.doctor_id %}">{{ review.doctor.user.username }}</a>
+            <small>{{ review.rating|stars }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if followups %}
+    <div class="panel">
+      <h2>Питомец в новом доме</h2>
+      <ul class="rows">
+        {% for followup in followups %}
+          <li><a href="{% url 'followup' followup.pk %}">{{ followup.animal.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if support or payments %}
+    <div class="panel">
+      <h2>Моя помощь</h2>
+      <ul class="rows">
+        {% for payment in payments %}
+          <li>
+            <a href="{% url 'payment' payment.pk %}">{{ payment.title }}</a>
+            <small>{{ payment.amount|money }} · {{ payment.paid_at|date:"d.m.Y" }}</small>
+          </li>
+        {% endfor %}
+        {% for donation in support %}
+          <li>
+            <a href="{% url 'animal' donation.animal_id %}">{{ donation.animal.name }}</a>
+            <small>{{ donation.amount|money }} · {{ donation.created_at|date:"d.m.Y" }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if subscriptions %}
+    <div class="panel">
+      <h2>Подписки на карте</h2>
+      <ul class="rows">
+        {% for item in subscriptions %}
+          <li>
+            <span>{{ item.latitude|floatformat:3 }}, {{ item.longitude|floatformat:3 }} · {{ item.radius_km|floatformat }} км</span>
+            <form method="post" action="{% url 'map-unsubscribe' item.pk %}">
+              {% csrf_token %}
+              <button class="outline">Удалить</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

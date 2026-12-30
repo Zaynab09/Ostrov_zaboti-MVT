@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Сравнение{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'shop' %}">← Магазин</a>
+  <h1 class="form-title">Сравнение</h1>
+
+  {% if products %}
+    <div class="table-wrap panel">
+      <table>
+        <tr>
+          <th>Товар</th>
+          {% for product in products %}<td><a href="{% url 'product' product.pk %}">{{ product.title }}</a></td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Цена</th>
+          {% for product in products %}<td><b>{{ product.price|money }}</b></td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Категория</th>
+          {% for product in products %}<td>{{ product.category.name }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Оценка</th>
+          {% for product in products %}<td class="stars">{% if product.reviews_total %}{{ product.rating|stars }}{% else %}—{% endif %}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Наличие</th>
+          {% for product in products %}<td>{{ product.in_stock|yesno:"Есть,Нет в наличии" }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Описание</th>
+          {% for product in products %}<td>{{ product.description|default:"" }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th></th>
+          {% for product in products %}
+            <td>
+              <form method="post" action="{% url 'product-compare' product.pk %}">
+                {% csrf_token %}
+                <button class="outline">Убрать</button>
+              </form>
+            </td>
+          {% endfor %}
+        </tr>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Откройте товар и нажмите «Сравнить».</p>
+  {% endif %}
+</section>
+{% endblock %}

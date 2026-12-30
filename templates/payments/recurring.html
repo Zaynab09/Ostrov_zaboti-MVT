@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Регулярная помощь{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <a class="back-link" href="{% url 'payments' %}">← Мои платежи</a>
+  <h1 class="form-title">Регулярная помощь</h1>
+  <div class="panel">
+    <h3><a href="{% url 'fund' item.fund_id %}">{{ item.fund.title }}</a></h3>
+    <p class="price big">{{ item.amount|money }}</p>
+    {% if item.fund.status == 'active' %}
+      <form method="post" class="actions">
+        {% csrf_token %}
+        <button class="primary">Перейти к оплате</button>
+      </form>
+    {% else %}
+      <p>Сбор завершён</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

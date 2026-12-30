@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Команды{% endblock %}
+
+{% block content %}
+<section class="service">
+  <h1 class="form-title">Команды</h1>
+  {% include "volunteers/_tabs.html" %}
+
+  {% if is_staff %}
+    <a class="outline" href="{% url 'volunteer-team-add' %}">+ Новая команда</a>
+  {% endif %}
+
+  <div class="cards wide">
+    {% for team in teams %}
+      <article class="panel">
+        <h3>{{ team.name }}</h3>
+        <p class="muted">{{ team.district }} · {{ team.shelter.name }}</p>
+        <p>{{ team.description }}</p>
+        <p>Участников: {{ team.member_count }}</p>
+        {% if is_volunteer %}
+          <form method="post" action="{% url 'volunteer-team-membership' team.pk %}">
+            {% csrf_token %}
+            <button class="outline">{% if team.pk in joined %}Выйти из команды{% else %}Вступить{% endif %}</button>
+          </form>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p class="empty">Команд пока нет.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

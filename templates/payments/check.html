@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load site %}
+{# Страница администратора: возвраты, платежи без ответа и расхождения. #}
+{% block title %}Сверка платежей{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'funds' %}">← Сборы</a>
+  <h1 class="form-title">Сверка платежей</h1>
+  <a class="outline" href="{% url 'payments-csv' %}">Скачать таблицу CSV</a>
+
+  <div class="columns">
+    <div class="panel">
+      <h2>Итоги</h2>
+      <ul class="rows">
+        {% for row in totals %}
+          <li>
+            <span>{{ row.system }} · {{ row.label }}</span>
+            <small>{{ row.number }}</small>
+            <b>{{ row.total|money }}</b>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Запросы на возврат</h2>
+      <ul class="rows">
+        {% for refund in refunds %}
+          <li>
+            <div>
+              <a href="{% url 'payment' refund.payment_id %}">{{ refund.payment.title }}</a> · {{ refund.payment.amount|money }}
+              <p>{{ refund.reason }}</p>
+              <form method="post" action="{% url 'refund-review' refund.pk %}" class="actions">
+                {% csrf_token %}
+                <button class="primary" name="decision" value="approve">Вернуть деньги</button>
+                <button class="outline" name="decision" value="reject">Отклонить</button>
+              </form>
+            </div>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Нет ответа больше 10 минут</h2>
+      <ul class="rows">
+        {% for payment in waiting %}
+          <li>
+            <span>{{ payment.title }} · {{ payment.amount|money }}</span>
+            <form method="post" action="{% url 'payment-check' payment.pk %}">
+              {% csrf_token %}
+              <button class="outline">Сверить</button>
+            </form>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Расхождения</h2>
+      <ul class="rows">
+        {% for payment in wrong %}
+          <li>
+            <a href="{% url 'payment' payment.pk %}">{{ payment.title }}</a>
+            <small>Сумма не совпала</small>
+          </li>
+        {% endfor %}
+        {% for order in orders %}
+          <li>
+            <a href="{% url 'order' order.pk %}">Заказ №{{ order.pk }}</a>
+            <small>Отмечен оплаченным без платежа</small>
+          </li>
+        {% endfor %}
+        {% if not wrong and not orders %}<li class="muted">Расхождений нет.</li>{% endif %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Сборы и расходы</h2>
+      <ul class="rows">
+        {% for fund in funds %}
+          <li>
+            <a href="{% url 'fund' fund.pk %}">{{ fund.title }}</a>
+            <small><span>Оплачено:</span> {{ fund.sum_paid|money }}<br><span>По документам:</span> {{ fund.spent|money }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

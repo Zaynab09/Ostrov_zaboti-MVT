@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{# mine: моя запись на мероприятие. started и finished: началось ли оно и закончилось ли. #}
+{% block title %}Мероприятие{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'volunteer-events' %}">← Календарь</a>
+
+  <div class="panel">
+    <span class="badge {{ event.status }}">{{ event.get_status_display }}</span>
+    <h1 class="form-title">{{ event.title }}</h1>
+    <p class="prose">{{ event.description }}</p>
+
+    <ul class="facts">
+      <li>Начало: <b>{{ event.starts_at|date:"d.m.Y H:i" }}</b></li>
+      <li>Конец: <b>{{ event.ends_at|date:"d.m.Y H:i" }}</b></li>
+      <li>Место: <b>{{ event.district }}, {{ event.location }}</b></li>
+      <li>Приют: <b>{{ event.shelter.name }}</b></li>
+      {% if event.team %}
+        <li>Команда: <b>{{ event.team.name }}</b></li>
+      {% endif %}
+      <li>Записались: <b>{{ event.registered_count }} / {{ event.capacity }}</b></li>
+    </ul>
+
+    <div class="actions">
+      {% if is_volunteer %}
+        {% if mine and mine.status != 'cancelled' %}
+          <b>{{ mine.get_status_display }}</b>
+          {% if mine.status == 'registered' and not started %}
+            <form method="post" action="{% url 'volunteer-event-leave' event.pk %}">
+              {% csrf_token %}
+              <button class="outline">Отменить участие</button>
+            </form>
+          {% endif %}
+        {% elif event.status == 'scheduled' and not started %}
+          <form method="post" action="{% url 'volunteer-event-join' event.pk %}">
+            {% csrf_token %}
+            <button class="primary">Участвовать</button>
+          </form>
+        {% endif %}
+      {% endif %}
+
+      {% if can_manage and event.status == 'scheduled' %}
+        <form method="post" action="{% url 'volunteer-event-cancel' event.pk %}" data-confirm="Отменить мероприятие?">
+          {% csrf_token %}
+          <button class="outline">Отменить мероприятие</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if can_manage %}
+    <div class="panel">
+      <h2>Участники</h2>
+      <ul class="rows">
+        {% for person in participants %}
+          <li>
+            <span>{{ person.volunteer.user.username }} · {{ person.get_status_display }}</span>
+            {% if person.status == 'registered' and finished %}
+              <form method="post" action="{% url 'volunteer-event-confirm' event.pk person.pk %}">
+                {% csrf_token %}
+                <button class="primary">Подтвердить участие</button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">Пока никто не записался.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

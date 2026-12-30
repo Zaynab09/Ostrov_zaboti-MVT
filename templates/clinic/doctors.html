@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Ветклиника{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Ветклиника" text="Врачи, расписание и запись на приём." photo="island/bruno.webp" %}
+  {% include "clinic/_tabs.html" %}
+
+  {{ filter }}
+
+  <div class="cards wide">
+    {% for doctor in doctors %}
+      <article class="panel">
+        <div class="person">
+          {% include "clinic/_avatar.html" %}
+          <div>
+            <h3><a href="{% url 'doctor' doctor.pk %}">{{ doctor.user.username }}</a></h3>
+            <small class="muted">{{ doctor.specialization }}</small>
+          </div>
+        </div>
+
+        <p>Стаж, лет: {{ doctor.experience_years }}</p>
+        {% if doctor.reviews_total %}
+          <p><span class="stars">{{ doctor.rating|stars }}</span> {{ doctor.rating|floatformat:1 }} ({{ doctor.reviews_total }})</p>
+        {% else %}
+          <p>Отзывов пока нет</p>
+        {% endif %}
+        <p><b>{{ doctor.consultation_price|money }}</b></p>
+        {% if doctor.home_visit %}<p>Выезд на дом</p>{% endif %}
+        <p class="muted">
+          {% for day in doctor.schedules.all %}
+            <span>{{ day.short_day }} {{ day.start_time|date:"H:i" }}–{{ day.end_time|date:"H:i" }}</span>
+          {% endfor %}
+        </p>
+
+        <div class="actions">
+          {% if doctor.is_available %}
+            <a class="primary" href="{% url 'book' doctor.pk %}">Записаться</a>
+          {% else %}
+            <span class="badge">Временно не принимает</span>
+          {% endif %}
+          <a class="outline" href="{% url 'doctor' doctor.pk %}">Подробнее</a>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty">Врачей не нашли.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

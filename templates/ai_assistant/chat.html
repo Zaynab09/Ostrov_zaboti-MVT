@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}ИИ-помощник{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <h1 class="form-title">ИИ-помощник</h1>
+
+  <div class="care-chat chat-page">
+    <section>
+      <div class="chat-log" role="log">
+        <p class="chat-bubble">Здравствуйте! Как я могу помочь вам и вашему питомцу?</p>
+        {% for turn in turns %}
+          <p class="chat-bubble chat-question"><b>Вы</b>{{ turn.question }}</p>
+          {% if turn.reply %}
+            <p class="chat-bubble"><b>ИИ-помощник</b>{{ turn.reply }}</p>
+          {% else %}
+            <p class="chat-error">{{ turn.error }}</p>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.message }}
+        <button>Отправить</button>
+      </form>
+    </section>
+  </div>
+
+  {{ form.message.errors }}
+
+  {% if turns %}
+    <form method="post" action="{% url 'chat-clear' %}">
+      {% csrf_token %}
+      <button class="outline">Очистить переписку</button>
+    </form>
+  {% endif %}
+  <p class="muted">Помощник может ошибаться. При болезни питомца обратитесь к врачу.</p>
+</section>
+{% endblock %}

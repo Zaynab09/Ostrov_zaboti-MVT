@@ -1,0 +1,108 @@
+{% load static %}
+{# Общий каркас: шапка, меню и подвал. Остальные страницы вставляют свой блок content. #}
+<!doctype html>
+<html lang="{{ site_language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Главная{% endblock %} · Островок Заботы</title>
+  <link rel="icon" href="{% static 'island/persik.webp' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mvt.css' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="bar">
+      <a class="logo" href="{% url 'home' %}">
+        {% include "includes/paw.html" %}
+        <strong>Островок<br>Заботы</strong>
+      </a>
+
+      <nav class="site-nav">
+        <a href="{% url 'animals' %}">Животные</a>
+        <a href="{% url 'shelters' %}">Приюты</a>
+        <a href="{% url 'lost-found' %}">Потеряшки</a>
+        <a href="{% url 'map' %}">Карта</a>
+        <a href="{% url 'stories' %}">Истории</a>
+        <a href="{% url 'clinic' %}">Ветклиника</a>
+        <a href="{% url 'shop' %}">Магазин</a>
+        <a href="{% url 'volunteers' %}">Волонтёры</a>
+        <a href="{% url 'funds' %}">Сборы</a>
+      </nav>
+
+      <div class="preferences">
+        {% if user.is_authenticated %}
+          <a class="navAccount" href="{% url 'notifications' %}" title="Уведомления">🔔{% if notification_count %} {{ notification_count }}{% endif %}</a>
+          <a class="navAccount" href="{% url 'cart' %}">Корзина{% if cart_count %} · {{ cart_count }}{% endif %}</a>
+          <a class="navAccount" href="{% url 'profile' %}">Профиль</a>
+        {% else %}
+          <a class="navAccount" href="{% url 'login' %}">Войти</a>
+        {% endif %}
+
+        <form method="post" action="{% url 'set-language' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <select class="language-select" name="language" aria-label="Язык" onchange="this.form.submit()">
+            {% for code, label in site_languages %}
+              <option value="{{ code }}" {% if code == site_language %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </form>
+
+        <button class="mode" id="theme-button" type="button" title="Сменить тему">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    {% if messages %}
+      <div class="messages" role="status">
+        {% for message in messages %}
+          <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-intro">
+      <strong>Островок Заботы</strong>
+      <p>Твой мостик от дороги к дому. Место, где забота становится действием, а у каждого хвостика появляется надежда.</p>
+    </div>
+    <nav>
+      <h2>Навигация</h2>
+      <a href="{% url 'animals' %}">Найти друга</a>
+      <a href="{% url 'shelters' %}">Приюты</a>
+      <a href="{% url 'animals' %}?status=needs_foster">Временный дом</a>
+      <a href="{% url 'lost-found' %}">Потеряшки</a>
+    </nav>
+    <nav>
+      <h2>Медицина</h2>
+      <a href="{% url 'clinic' %}">Ветеринарные клиники</a>
+      <a href="{% url 'pets' %}">Паспорта питомцев</a>
+    </nav>
+    <nav>
+      <h2>Мы рядом</h2>
+      <a href="{% url 'stories' %}">Добрые истории</a>
+      <a href="{% url 'volunteers' %}">Волонтёры</a>
+      <a href="{% url 'funds' %}">Сборы</a>
+      <a href="{% url 'messages' %}">Сообщения</a>
+    </nav>
+    <small>© 2026 Островок Заботы. Создано с любовью к животным ❤️</small>
+  </footer>
+
+  <aside class="care-chat">
+    <a class="chat-toggle" href="{% url 'chat' %}">ИИ-помощник</a>
+  </aside>
+
+</div>
+<script src="{% static 'js/site.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

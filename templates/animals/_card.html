@@ -1,0 +1,12 @@
+{% load site %}
+<article class="card">
+  <a class="card-photo" href="{% url 'animal' animal.pk %}">
+    {% if animal.photo %}<img src="{{ animal.photo.url }}" alt="{{ animal.name }}" loading="lazy">{% else %}🐾{% endif %}
+  </a>
+  <div class="card-copy">
+    <small>{{ animal.get_species_display }} · {{ animal.age_months|age }}</small>
+    <h3><a href="{% url 'animal' animal.pk %}">{{ animal.name }}</a></h3>
+    <span class="badge {{ animal.status }}">{{ animal.get_status_display }}</span>
+    <p>{{ animal.character|default:animal.description }}</p>
+  </div>
+</article>

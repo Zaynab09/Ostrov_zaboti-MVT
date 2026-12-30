@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Животные{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Животные" text="Познакомьтесь с теми, кто ищет дом или передержку." photo="island/murka.webp" %}
+
+  {{ filter }}
+
+  <div class="actions">
+    <a class="outline" href="{% url 'animal-add' %}">+ Добавить питомца</a>
+    <a class="outline" href="{% url 'applications' %}">Заявки</a>
+    {% if mine %}
+      <a class="outline" href="{% url 'animals' %}">Все животные</a>
+    {% else %}
+      <a class="outline" href="{% url 'my-animals' %}">Мои анкеты</a>
+    {% endif %}
+  </div>
+
+  <div class="cards">
+    {% for animal in animals %}
+      {% include "animals/_card.html" %}
+    {% empty %}
+      <p class="empty">Никого не нашли. Попробуйте изменить фильтры.</p>
+    {% endfor %}
+  </div>
+
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+<article class="card">
+  <a class="card-photo" href="{% url 'notice' notice.pk %}">
+    {% if notice.photo %}<img src="{{ notice.photo.url }}" alt="" loading="lazy">{% else %}🐾{% endif %}
+  </a>
+  <div class="card-copy">
+    <small>{{ notice.event_date|date:"d.m.Y" }} · {{ notice.place }}</small>
+    <h3><a href="{% url 'notice' notice.pk %}">{{ notice.public_title }}</a></h3>
+    {% if notice.is_resolved %}
+      <span class="badge approved">Поиск завершён</span>
+    {% else %}
+      <span class="badge {{ notice.post_type }}">{{ notice.get_post_type_display }}</span>
+    {% endif %}
+    <p>{{ notice.public_description }}</p>
+  </div>
+</article>

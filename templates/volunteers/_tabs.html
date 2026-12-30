@@ -1,0 +1,10 @@
+<nav class="chips tabs">
+  <a href="{% url 'volunteers' %}">Задания</a>
+  <a href="{% url 'volunteer-events' %}">Календарь</a>
+  <a href="{% url 'volunteer-teams' %}">Команды</a>
+  <a href="{% url 'volunteer-offers' %}">Передержка</a>
+  <a href="{% url 'volunteer-history' %}">История и сертификаты</a>
+  {% if is_volunteer %}
+    <a href="{% url 'volunteer-profile' %}">Моя анкета</a>
+  {% endif %}
+</nav>

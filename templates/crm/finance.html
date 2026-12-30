@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Финансы{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "crm/_tabs.html" with title="Финансы" %}
+
+  <form class="filter-bar">
+    <input type="month" name="month" value="{{ month|date:'Y-m' }}" aria-label="Месяц">
+    <button class="primary">Показать</button>
+    <button class="outline" name="export" value="csv">Скачать таблицу CSV</button>
+  </form>
+
+  <div class="stats">
+    <a><strong>{{ income|money }}</strong> Доход</a>
+    <a><strong>{{ expense|money }}</strong> Расход</a>
+    <a><strong>{{ balance|money }}</strong> Остаток за всё время</a>
+  </div>
+
+  <a class="outline" href="{% url 'crm-finance-add' shelter.pk %}">+ Доход или расход</a>
+
+  <div class="columns">
+    <div class="panel">
+      <h2>Записи</h2>
+      <ul class="rows">
+        {% for row in rows %}
+          <li>
+            <div>
+              <b>{{ row.get_category_display }}</b><br>
+              <small>{{ row.day|date:"d.m.Y" }} · {{ row.comment }}</small>
+            </div>
+            <b>{% if row.kind == 'income' %}+{% else %}−{% endif %}{{ row.amount|money }}</b>
+            {% if not row.payment_id %}
+              <form method="post" action="{% url 'crm-finance-delete' shelter.pk row.pk %}" data-confirm="Удалить запись?">
+                {% csrf_token %}
+                <button class="outline" title="Удалить">×</button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>По статьям</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Статья</th><th>Доход</th><th>Расход</th></tr>
+          {% for part in parts %}
+            <tr>
+              <td>{{ part.label }}</td>
+              <td>{{ part.income|money }}</td>
+              <td>{{ part.expense|money }}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+      <h2>Сборы</h2>
+      <ul class="rows">
+        {% for fund in funds %}
+          <li>
+            <a href="{% url 'fund' fund.pk %}">{{ fund.title }}</a>
+            <small>{{ fund.collected|money }} / {{ fund.goal|money }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Сборов пока нет.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

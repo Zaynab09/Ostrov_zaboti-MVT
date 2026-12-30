@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Поступления{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "crm/_tabs.html" with title="Поступления" %}
+  <a class="outline" href="{% url 'crm-intake-add' shelter.pk %}">+ Новое поступление</a>
+
+  <div class="panel">
+    <ul class="rows">
+      {% for intake in intakes %}
+        <li>
+          <div>
+            <a href="{% url 'crm-animal' shelter.pk intake.animal_id %}">{{ intake.animal.name }}</a>
+            <p>{{ intake.condition }}</p>
+          </div>
+          <small>{{ intake.get_source_display }} · {{ intake.arrived_on|date:"d.m.Y" }}</small>
+        </li>
+      {% empty %}
+        <li class="muted">Поступлений пока нет.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

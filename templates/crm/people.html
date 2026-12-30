@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Сотрудники и волонтёры{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "crm/_tabs.html" with title="Сотрудники и волонтёры" %}
+
+  <div class="columns">
+    <div class="panel">
+      <h2>Сотрудники</h2>
+      <ul class="rows">
+        {% for person in staff %}
+          <li>
+            <b>{{ person.user.username }}</b>
+            <small>{{ person.get_position_display }}</small>
+            {% if is_manager or person.user == user %}
+              <form method="post" action="{% url 'crm-staff-remove' shelter.pk person.pk %}" data-confirm="Убрать сотрудника из приюта?">
+                {% csrf_token %}
+                <button class="outline" title="Удалить">×</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% if is_manager %}
+        <form method="post" class="card-form">
+          {% csrf_token %}
+          {{ form }}
+          <button class="primary">Добавить сотрудника</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>Волонтёры</h2>
+      <ul class="rows">
+        {% for volunteer in volunteers %}
+          <li>
+            <b>{{ volunteer.user.username }}</b>
+            <form method="post" action="{% url 'message-start' 'volunteer' volunteer.pk %}">
+              {% csrf_token %}
+              <button class="outline">Написать</button>
+            </form>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Текущие задания</h2>
+      <ul class="rows">
+        {% for task in tasks %}
+          <li>
+            <a href="{% url 'volunteer-task' task.pk %}">{{ task.title }}</a>
+            <small>{{ task.get_status_display }}{% if task.assignee %} · {{ task.assignee.user.username }}{% endif %}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Заданий пока нет.</li>
+        {% endfor %}
+      </ul>
+      <a class="outline" href="{% url 'volunteer-task-add' %}">+ Новое задание</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

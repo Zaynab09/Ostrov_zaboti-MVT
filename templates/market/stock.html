@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Остаток{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <a class="back-link" href="{% url 'warehouse' %}">← Склад и промокоды</a>
+  <h1 class="form-title">{{ product.title }}</h1>
+  <p>На складе: <b>{% if product.stock is None %}не считаем{% else %}{{ product.stock }}{% endif %}</b></p>
+
+  <form method="post" class="card-form panel">
+    {% csrf_token %}
+    {{ form }}
+    <button class="primary">Сохранить</button>
+  </form>
+
+  <div class="panel">
+    <h2>Движение товара</h2>
+    <ul class="rows">
+      {% for move in moves %}
+        <li>
+          <span>{{ move.comment }}</span>
+          <b>{% if move.change > 0 %}+{% endif %}{{ move.change }}</b>
+          <small>{{ move.created_at|date:"d.m.Y H:i" }}{% if move.user %} · {{ move.user.username }}{% endif %}</small>
+        </li>
+      {% empty %}
+        <li class="muted">Здесь пока пусто.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

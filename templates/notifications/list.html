@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Уведомления{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <h1 class="form-title">Уведомления</h1>
+
+  <div class="actions">
+    <a class="outline" href="{% url 'notification-settings' %}">Настройки уведомлений</a>
+    {% if notification_count %}
+      <form method="post" action="{% url 'notifications-read' %}">
+        {% csrf_token %}
+        <button class="outline">Прочитать все</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% for item in notifications %}
+    <article class="panel">
+      {% if not item.read_at %}<span class="badge approved">Новое</span>{% endif %}
+      <span class="badge">{{ item.get_category_display }}</span>
+      <h3>{{ item.title }}</h3>
+      <p class="prose">{{ item.text }}</p>
+      <div class="split">
+        <small class="muted">{{ item.created_at|date:"d.m.Y H:i" }}</small>
+        <form method="post" action="{% url 'notification-open' item.pk %}">
+          {% csrf_token %}
+          <button class="outline">Открыть</button>
+        </form>
+      </div>
+    </article>
+  {% empty %}
+    <p class="empty">Уведомлений пока нет.</p>
+  {% endfor %}
+
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

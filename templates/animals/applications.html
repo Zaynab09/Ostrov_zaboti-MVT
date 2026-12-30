@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Заявки{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Заявки" text="Усыновление и временная передержка." photo="island/bruno.webp" %}
+
+  {% for application in applications %}
+    {% include "animals/_application.html" with can_review=is_site_admin %}
+  {% empty %}
+    <p class="empty">Заявок пока нет. <a href="{% url 'animals' %}">Выбрать питомца</a></p>
+  {% endfor %}
+</section>
+{% endblock %}

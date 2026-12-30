@@ -1,0 +1,14 @@
+{% load site %}
+{# Полоса сбора: цель, собрано, осталось и число участников. Нужна переменная fund. #}
+<div class="fund-progress">
+  <p class="split">
+    <span><span>Собрано</span> <b>{{ fund.collected|money }}</b></span>
+    <b>{{ fund.percent }}%</b>
+  </p>
+  <progress value="{{ fund.percent }}" max="100"></progress>
+  <ul class="facts">
+    <li>Цель: <b>{{ fund.goal|money }}</b></li>
+    <li>Осталось: <b>{{ fund.left|money }}</b></li>
+    <li>Участников: <b>{{ fund.people }}</b></li>
+  </ul>
+</div>

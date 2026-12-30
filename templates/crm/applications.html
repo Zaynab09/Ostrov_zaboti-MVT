@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Заявки{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "crm/_tabs.html" with title="Заявки" %}
+  {% for application in applications %}
+    {% include "animals/_application.html" with can_review=True %}
+  {% empty %}
+    <p class="empty">Заявок пока нет.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{# can_apply: волонтёр может откликнуться. can_manage: это сотрудник приюта. mine: мой отклик. #}
+{% block title %}Задание{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'volunteers' %}">← Задания</a>
+
+  <div class="panel">
+    <span class="badge {{ task.status }}">{{ task.get_status_display }}</span>
+    <span class="badge {{ task.urgency }}">{{ task.get_urgency_display }}</span>
+    <span class="badge">{{ task.get_kind_display }}</span>
+    <h1 class="form-title">{{ task.title }}</h1>
+    <p class="prose">{{ task.description }}</p>
+
+    <ul class="facts">
+      <li>Приют: <a href="{% url 'shelter' task.shelter_id %}">{{ task.shelter.name }}</a></li>
+      <li>Район: <b>{{ task.district }}</b></li>
+      <li>Начало: <b>{{ task.starts_at|date:"d.m.Y H:i" }}</b></li>
+      {% if task.ends_at %}
+        <li>Конец: <b>{{ task.ends_at|date:"d.m.Y H:i" }}</b></li>
+      {% endif %}
+      {% if task.animal %}
+        <li>Питомец: <a href="{% url 'animal' task.animal_id %}">{{ task.animal.name }}</a></li>
+      {% endif %}
+      {% if task.assignee %}
+        <li>Ответственный: <b>{{ task.assignee.user.username }}</b></li>
+      {% endif %}
+
+      {% if task.kind == 'transport' %}
+        {% if show_route %}
+          <li>Маршрут: <b>{{ task.pickup }} → {{ task.dropoff }}</b></li>
+        {% else %}
+          <li>Маршрут: <b>Откроется после назначения</b></li>
+        {% endif %}
+        <li>Автомобиль: <b>{{ task.requires_car|yesno:"Да,Нет" }}</b></li>
+        <li>Переноска: <b>{{ task.requires_carrier|yesno:"Да,Нет" }}</b></li>
+      {% endif %}
+
+      {% if task.kind == 'foster' %}
+        <li>Условия передержки: <b>{{ task.foster_conditions }}</b></li>
+        <li>Мест: <b>{{ task.foster_places }}</b></li>
+      {% endif %}
+    </ul>
+
+    {% if mine %}
+      <p>Ваш отклик: <b>{{ mine.get_status_display }}</b></p>
+      {% if mine.status == 'applied' and task.status == 'open' %}
+        <form method="post" action="{% url 'volunteer-task-withdraw' task.pk %}">
+          {% csrf_token %}
+          <button class="outline">Отозвать отклик</button>
+        </form>
+      {% endif %}
+    {% endif %}
+
+    {% if can_apply %}
+      <form method="post" action="{% url 'volunteer-task-apply' task.pk %}" class="card-form">
+        {% csrf_token %}
+        {{ form }}
+        <button class="primary">Откликнуться</button>
+      </form>
+    {% endif %}
+
+    {% if can_manage %}
+      <div class="actions">
+        {% if task.status == 'assigned' %}
+          <form method="post" action="{% url 'volunteer-task-complete' task.pk %}">
+            {% csrf_token %}
+            <button class="primary">Подтвердить выполнение</button>
+          </form>
+        {% endif %}
+        {% if task.status == 'open' or task.status == 'assigned' %}
+          <form method="post" action="{% url 'volunteer-task-cancel' task.pk %}" data-confirm="Отменить задание?">
+            {% csrf_token %}
+            <button class="outline">Отменить задание</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if can_manage %}
+    <h2>Отклики</h2>
+    {% for application in applications %}
+      <article class="panel">
+        <span class="badge {{ application.status }}">{{ application.get_status_display }}</span>
+        <h3>{{ application.volunteer.user.username }}</h3>
+        <form method="post" action="{% url 'message-start' 'volunteer' application.volunteer_id %}">
+          {% csrf_token %}
+          <button class="outline">Написать</button>
+        </form>
+        <p>{{ application.message }}</p>
+        <ul class="facts">
+          <li>Навыки: <b>{{ application.skills }}</b></li>
+          <li>Районы: <b>{{ application.volunteer.districts|join:", " }}</b></li>
+          <li>Удобное время: <b>{{ application.hours }}</b></li>
+          <li>Есть автомобиль: <b>{{ application.volunteer.has_car|yesno:"Да,Нет" }}</b></li>
+          <li>Есть переноска: <b>{{ application.volunteer.has_carrier|yesno:"Да,Нет" }}</b></li>
+        </ul>
+        {% if application.status == 'applied' and task.status == 'open' %}
+          <form method="post" action="{% url 'volunteer-task-assign' task.pk application.pk %}">
+            {% csrf_token %}
+            <button class="primary">Назначить</button>
+          </form>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p class="empty">Откликов пока нет.</p>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

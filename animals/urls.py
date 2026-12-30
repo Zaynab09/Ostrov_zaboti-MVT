@@ -1,0 +1,35 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('animals/', views.AnimalList.as_view(), name='animals'),
+    path('animals/my/', views.my_animals, name='my-animals'),
+    path('animals/add/', views.AnimalCreate.as_view(), name='animal-add'),
+    path('animals/<int:pk>/', views.AnimalDetail.as_view(), name='animal'),
+    path('animals/<int:pk>/edit/', views.AnimalUpdate.as_view(), name='animal-edit'),
+    path('animals/<int:pk>/delete/', views.AnimalDelete.as_view(), name='animal-delete'),
+    path('animals/<int:pk>/save/', views.save_animal, name='animal-save'),
+    path('animals/<int:pk>/apply/', views.apply, name='animal-apply'),
+    path('applications/', views.applications, name='applications'),
+    path('applications/<int:pk>/edit/', views.edit_application, name='application-edit'),
+    path('applications/<int:pk>/withdraw/', views.withdraw_application, name='application-withdraw'),
+    path('applications/<int:pk>/review/', views.review_application, name='application-review'),
+    path('shelters/', views.shelters, name='shelters'),
+    path('shelters/add/', views.shelter_form, name='shelter-add'),
+    path('shelters/<int:pk>/', views.shelter, name='shelter'),
+    path('shelters/<int:pk>/edit/', views.shelter_form, name='shelter-edit'),
+    path('shelters/<int:pk>/delete/', views.shelter_delete, name='shelter-delete'),
+    path('lost-found/', views.LostFoundList.as_view(), name='lost-found'),
+    path('lost-found/my/', views.my_notices, name='my-notices'),
+    path('lost-found/add/', views.NoticeCreate.as_view(), name='notice-add'),
+    path('lost-found/<int:pk>/', views.notice, name='notice'),
+    path('lost-found/<int:pk>/edit/', views.NoticeUpdate.as_view(), name='notice-edit'),
+    path('lost-found/<int:pk>/delete/', views.NoticeDelete.as_view(), name='notice-delete'),
+    path('lost-found/<int:pk>/resolve/', views.resolve_notice, name='notice-resolve'),
+    path('lost-found/<int:pk>/sighting/', views.add_sighting, name='notice-sighting'),
+    path('sightings/<int:pk>/photo/', views.sighting_photo, name='sighting-photo'),
+    path('map/', views.animal_map, name='map'),
+    path('map/subscribe/', views.subscribe, name='map-subscribe'),
+    path('map/subscriptions/<int:pk>/delete/', views.unsubscribe, name='map-unsubscribe'),
+]

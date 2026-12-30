@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Анкета питомца{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'animals' %}">← Все животные</a>
+
+  <div class="detail">
+    <div class="detail-photo">
+      {% if animal.photo %}<img src="{{ animal.photo.url }}" alt="{{ animal.name }}">{% else %}🐾{% endif %}
+    </div>
+
+    <div>
+      <span class="badge {{ animal.status }}">{{ animal.get_status_display }}</span>
+      <h1>{{ animal.name }}</h1>
+      <p class="prose">{{ animal.description }}</p>
+
+      <ul class="facts">
+        <li>Вид: <b>{{ animal.get_species_display }}</b></li>
+        <li>Возраст: <b>{{ animal.age_months|age }}</b></li>
+        <li>Пол: <b>{{ animal.get_gender_display|default:"Не указано" }}</b></li>
+        <li>Порода: <b>{{ animal.breed|default:"Не указано" }}</b></li>
+        <li>Привит: <b>{{ animal.is_vaccinated|yesno:"Да,Нет" }}</b></li>
+        <li>Стерилизован: <b>{{ animal.is_sterilized|yesno:"Да,Нет" }}</b></li>
+        <li>Характер: <b>{{ animal.character|default:"Не указано" }}</b></li>
+        <li>Здоровье: <b>{{ animal.health_status|default:"Не указано" }}</b></li>
+        {% if animal.shelter %}
+          <li>Приют: <a href="{% url 'shelter' animal.shelter_id %}">{{ animal.shelter.name }}</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="actions">
+        {% if can_apply %}
+          <a class="primary" href="{% url 'animal-apply' animal.pk %}">🐾 Забрать домой / на передержку</a>
+        {% endif %}
+        <form method="post" action="{% url 'animal-save' animal.pk %}">
+          {% csrf_token %}
+          <button class="outline">{{ is_saved|yesno:"♥ В избранном,♡ В избранное" }}</button>
+        </form>
+        {% if demo_passport %}
+          <a class="outline" href="{{ demo_passport }}">Демопаспорт</a>
+        {% endif %}
+        {% if can_edit %}
+          <a class="outline" href="{% url 'animal-edit' animal.pk %}">Редактировать</a>
+          <a class="outline" href="{% url 'animal-delete' animal.pk %}">Удалить</a>
+        {% endif %}
+      </div>
+
+      {% if fund %}
+        <div class="panel">
+          <h2>Помощь на лечение и уход</h2>
+          {% include "payments/_progress.html" %}
+          <a class="primary" href="{% url 'fund' fund.pk %}">Помочь питомцу</a>
+        </div>
+      {% elif can_edit %}
+        <a class="outline" href="{% url 'fund-add' %}?animal={{ animal.pk }}">+ Открыть сбор на лечение</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if stories %}
+    <h2>Истории</h2>
+    <div class="cards">
+      {% for story in stories %}
+        {% include "story/_card.html" %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

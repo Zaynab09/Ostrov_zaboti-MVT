@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Удаление{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <h1 class="form-title">Удалить запись?</h1>
+  <form method="post" class="card-form panel">
+    {% csrf_token %}
+    <p><strong>{{ object }}</strong></p>
+    <p>Это действие нельзя отменить.</p>
+    <div class="actions">
+      <button class="primary danger">Удалить</button>
+      {% if back %}<a class="outline" href="{{ back }}">Отмена</a>{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

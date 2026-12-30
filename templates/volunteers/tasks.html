@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Волонтёры{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Волонтёры" text="Помогайте приютам делом: перевозка, выгул, фото и передержка." photo="island/jack.webp" %}
+  {% include "volunteers/_tabs.html" %}
+
+  {{ filter }}
+
+  {% if is_staff %}
+    <a class="outline" href="{% url 'volunteer-task-add' %}">+ Новое задание</a>
+  {% endif %}
+
+  <div class="cards wide">
+    {% for task in tasks %}
+      <article class="panel">
+        <span class="badge {{ task.status }}">{{ task.get_status_display }}</span>
+        <span class="badge {{ task.urgency }}">{{ task.get_urgency_display }}</span>
+        <h3><a href="{% url 'volunteer-task' task.pk %}">{{ task.title }}</a></h3>
+        <p class="muted">{{ task.get_kind_display }} · {{ task.district }} · {{ task.starts_at|date:"d.m.Y H:i" }}</p>
+        <p>{{ task.description|truncatechars:140 }}</p>
+        <small>{{ task.shelter.name }}</small>
+      </article>
+    {% empty %}
+      <p class="empty">Заданий пока нет.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

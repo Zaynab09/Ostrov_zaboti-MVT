@@ -1,0 +1,14 @@
+{# Так на всех страницах выглядит {{ filter }}: строка поиска и фильтров над списком. #}
+<form class="filter-bar">
+  {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
+  {% for field in form.visible_fields %}
+    {% if field.widget_type == 'checkbox' %}
+      <label class="inline">{{ field }} <span>{{ field.label }}</span></label>
+    {% else %}
+      {{ field }}
+    {% endif %}
+  {% endfor %}
+
+  <button class="primary">Найти</button>
+</form>

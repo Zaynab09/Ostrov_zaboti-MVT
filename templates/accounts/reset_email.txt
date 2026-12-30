@@ -1,0 +1,6 @@
+{% autoescape off %}Здравствуйте, {{ user.get_username }}!
+
+Чтобы задать новый пароль, откройте ссылку:
+{{ site_url }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+Если вы об этом не просили, ничего не делайте.{% endautoescape %}

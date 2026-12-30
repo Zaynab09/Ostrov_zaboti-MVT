@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Мои платежи{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'funds' %}">← Сборы</a>
+  <h1 class="form-title">Мои платежи</h1>
+
+  {% if recurring %}
+    <div class="panel">
+      <h2>Регулярная помощь</h2>
+      <ul class="rows">
+        {% for item in recurring %}
+          <li>
+            <div>
+              <a href="{% url 'fund' item.fund_id %}">{{ item.fund.title }}</a><br>
+              <small>{{ item.amount|money }} · {{ item.get_interval_display }} · {{ item.next_on|date:"d.m.Y" }}</small>
+            </div>
+            <form method="post" action="{% url 'recurring-stop' item.pk %}" data-confirm="Остановить регулярную помощь?">
+              {% csrf_token %}
+              <button class="outline">Остановить</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="muted">Деньги не списываются сами. В нужный день придёт напоминание со ссылкой на оплату.</p>
+    </div>
+  {% endif %}
+
+  <div class="panel">
+    <h2>История</h2>
+    <ul class="rows">
+      {% for payment in payments %}
+        <li>
+          <div>
+            <a href="{% url 'payment' payment.pk %}">{{ payment.title }}</a><br>
+            <small>{{ payment.created_at|date:"d.m.Y H:i" }}</small>
+          </div>
+          <b>{{ payment.amount|money }}</b>
+          <span class="badge {{ payment.status }}">{{ payment.get_status_display }}</span>
+        </li>
+      {% empty %}
+        <li class="muted">Здесь пока пусто.</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

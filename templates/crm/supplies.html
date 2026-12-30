@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Запасы{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "crm/_tabs.html" with title="Запасы" %}
+  <a class="outline" href="{% url 'crm-supply-add' shelter.pk %}">+ Добавить запас</a>
+
+  <div class="columns">
+    <div class="panel">
+      <h2>Корм, лекарства и вещи</h2>
+      <ul class="rows">
+        {% for supply in supplies %}
+          <li>
+            <div>
+              <a href="{% url 'crm-supply' shelter.pk supply.pk %}">{{ supply.name }}</a><br>
+              <small>{{ supply.get_kind_display }}{% if supply.expires_on %} · <span>годен до</span> {{ supply.expires_on|date:"d.m.Y" }}{% endif %}</small>
+            </div>
+            <b>{{ supply.quantity|floatformat }} {{ supply.unit }}</b>
+            {% if supply.is_low %}<span class="badge critical">Мало</span>{% endif %}
+            {% if supply.expires_on and supply.expires_on < today %}<span class="badge critical">Срок истёк</span>{% endif %}
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Подарки из магазина</h2>
+      <ul class="rows">
+        {% for order in gifts %}
+          <li>
+            <div>
+              {% for item in order.items.all %}
+                <span>{{ item.product.title }} × {{ item.quantity }}</span><br>
+              {% endfor %}
+            </div>
+            <small>{{ order.get_status_display }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

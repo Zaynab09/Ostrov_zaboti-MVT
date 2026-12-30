@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Кабинет приюта{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "crm/_tabs.html" with title="Кабинет приюта" %}
+
+  <div class="stats">
+    <a href="{% url 'crm-animals' shelter.pk %}"><strong>{{ residents }}</strong> Живут в приюте</a>
+    <a href="{% url 'crm-card' shelter.pk %}"><strong>{{ free|default_if_none:"?" }}</strong> Свободных мест</a>
+    <a href="{% url 'crm-applications' shelter.pk %}"><strong>{{ waiting }}</strong> Новые заявки</a>
+    <a href="{% url 'crm-animals' shelter.pk %}"><strong>{{ on_foster }}</strong> На передержке</a>
+    <a href="{% url 'crm-animals' shelter.pk %}"><strong>{{ adopted }}</strong> Нашли дом</a>
+  </div>
+
+  <div class="actions">
+    <a class="primary" href="{% url 'crm-intake-add' shelter.pk %}">+ Новое поступление</a>
+    <a class="outline" href="{% url 'volunteer-task-add' %}">+ Задание волонтёрам</a>
+    <a class="outline" href="{% url 'fund-add' %}?kind=shelter&amp;shelter={{ shelter.pk }}">+ Открыть сбор</a>
+    <a class="outline" href="{% url 'crm-card' shelter.pk %}">Карточка приюта</a>
+  </div>
+
+  <div class="columns">
+    <div class="panel">
+      <h2>Статистика за полгода</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Месяц</th><th>Поступили</th><th>Нашли дом</th></tr>
+          {% for month in months %}
+            <tr>
+              <td>{{ month.day|date:"m.Y" }}</td>
+              <td>{{ month.arrived }}</td>
+              <td>{{ month.adopted }}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+      {% if average is not None %}
+        <p>В среднем до нового дома, дней: <b>{{ average }}</b></p>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>Запасы заканчиваются</h2>
+      <ul class="rows">
+        {% for supply in low %}
+          <li>
+            <a href="{% url 'crm-supply' shelter.pk supply.pk %}">{{ supply.name }}</a>
+            <b>{{ supply.quantity|floatformat }} {{ supply.unit }}</b>
+          </li>
+        {% empty %}
+          <li class="muted">Всего хватает.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Сборы</h2>
+      <ul class="rows">
+        {% for fund in funds %}
+          <li>
+            <a href="{% url 'fund' fund.pk %}">{{ fund.title }}</a>
+            <b>{{ fund.percent }}%</b>
+            <small>{{ fund.get_status_display }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Сборов пока нет.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

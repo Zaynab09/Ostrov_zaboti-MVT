@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Паспорта питомцев{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Паспорта питомцев" text="Медкарта, прививки и QR-код для адресника." photo="island/luna.webp" %}
+  {% include "clinic/_tabs.html" %}
+
+  <a class="primary" href="{% url 'pet-add' %}">+ Добавить питомца</a>
+
+  <div class="cards">
+    {% for card in cards %}
+      <article class="card">
+        <a class="card-photo" href="{% url 'pet' card.pet.pk %}">
+          {% if card.pet.photo %}<img src="{% url 'pet-photo' card.pet.pk %}" alt="" loading="lazy">{% else %}🐾{% endif %}
+        </a>
+        <div class="card-copy">
+          <small>{{ card.pet.get_species_display }} · {{ card.pet.age_months|age }}</small>
+          <h3><a href="{% url 'pet' card.pet.pk %}">{{ card.pet.name }}</a></h3>
+          {% if card.missing %}
+            <span class="badge lost">Пропал</span>
+          {% endif %}
+          {% if not card.owned %}
+            <span class="badge"><span>Доступ открыл</span> {{ card.pet.owner.username }}</span>
+          {% endif %}
+          <p {% if card.due %}class="field-error"{% endif %}>{{ card.vaccination }}</p>
+          {% if card.last_visit %}
+            <small>Последний визит: {{ card.last_visit|date:"d.m.Y" }}</small>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty">Добавьте питомца, чтобы вести медкарту и получить QR-паспорт.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

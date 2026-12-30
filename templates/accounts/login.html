@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход в аккаунт{% endblock %}
+
+{% block content %}
+<section class="account-box">
+  <h1>Вход в аккаунт</h1>
+  <form method="post" class="card-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form }}
+    <button class="primary">Войти</button>
+  </form>
+  <a class="accountLink" href="{% url 'password_reset' %}">Забыли пароль?</a>
+  <a class="accountLink" href="{% url 'register' %}">Создать аккаунт</a>
+</section>
+{% endblock %}

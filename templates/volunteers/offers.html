@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Передержка{% endblock %}
+
+{% block content %}
+<section class="service">
+  <h1 class="form-title">Передержка</h1>
+  {% include "volunteers/_tabs.html" %}
+
+  {% if is_volunteer %}
+    <a class="outline" href="{% url 'volunteer-offer-add' %}">+ Предложить передержку</a>
+  {% endif %}
+
+  <div class="cards wide">
+    {% for offer in offers %}
+      <article class="panel">
+        <h3>{{ offer.district }}</h3>
+        <p class="muted">{{ offer.volunteer.user.username }} · {{ offer.starts_on|date:"d.m.Y" }} – {{ offer.ends_on|date:"d.m.Y" }}</p>
+        <p>{{ offer.conditions }}</p>
+        <p>Свободных мест: {{ offer.available_places }}</p>
+        {% if not offer.active %}<span class="badge">Неактивно</span>{% endif %}
+        {% if is_volunteer %}
+          <a class="outline" href="{% url 'volunteer-offer-edit' offer.pk %}">Редактировать</a>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p class="empty">Предложений пока нет.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

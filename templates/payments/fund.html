@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load site %}
+{# can_edit: автор сбора, сотрудник приюта или администратор. can_pay: оплата на сайте включена. #}
+{% block title %}Сбор{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'funds' %}">← Сборы</a>
+
+  <div class="detail">
+    <div class="detail-photo">
+      {% if fund.photo %}
+        <img src="{{ fund.photo.url }}" alt="">
+      {% elif fund.animal.photo %}
+        <img src="{{ fund.animal.photo.url }}" alt="">
+      {% else %}
+        💛
+      {% endif %}
+    </div>
+
+    <div>
+      <span class="badge {{ fund.status }}">{{ fund.get_status_display }}</span>
+      <span class="badge">{{ fund.get_kind_display }}</span>
+      <h1 class="form-title">{{ fund.title }}</h1>
+      <p class="prose">{{ fund.description }}</p>
+      <ul class="facts">
+        {% if fund.animal %}
+          <li>Питомец: <a href="{% url 'animal' fund.animal_id %}">{{ fund.animal.name }}</a></li>
+        {% endif %}
+        {% if fund.shelter %}
+          <li>Приют: <a href="{% url 'shelter' fund.shelter_id %}">{{ fund.shelter.name }}</a></li>
+        {% endif %}
+        <li>Автор: <b>{{ fund.author.username }}</b></li>
+      </ul>
+
+      {% include "payments/_progress.html" %}
+      {% if fund.start_amount %}
+        <small class="muted">{{ fund.start_amount|money }} отмечено до подключения онлайн-оплаты.</small>
+      {% endif %}
+
+      {% if fund.status == 'active' and can_pay %}
+        <form method="post" action="{% url 'fund-donate' fund.pk %}" class="card-form panel">
+          {% csrf_token %}
+          {{ form }}
+          <button class="primary">Помочь</button>
+        </form>
+      {% elif fund.status == 'active' %}
+        <p class="panel">Онлайн-оплата пока не подключена.</p>
+      {% endif %}
+
+      {% if fund.review_comment %}
+        <p class="panel"><b>Комментарий:</b> {{ fund.review_comment }}</p>
+      {% endif %}
+
+      {% if can_edit %}
+        <div class="actions">
+          <a class="outline" href="{% url 'fund-report-add' fund.pk %}">+ Добавить отчёт</a>
+          {% if fund.proof and is_site_admin %}
+            <a class="outline" href="{% url 'fund-proof' fund.pk %}">Документ для проверки</a>
+          {% endif %}
+          {% if fund.status == 'active' %}
+            <form method="post" action="{% url 'fund-close' fund.pk %}" data-confirm="Завершить сбор?">
+              {% csrf_token %}
+              <button class="outline">Завершить сбор</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if is_site_admin and fund.status == 'review' %}
+        <form method="post" action="{% url 'fund-review' fund.pk %}" class="card-form panel">
+          {% csrf_token %}
+          {{ review_form }}
+          <button class="primary">Сохранить решение</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="columns">
+    <div>
+      <h2>Отчёты</h2>
+      <p class="muted">Потрачено по документам: {{ fund.spent|money }}</p>
+      {% for report in reports %}
+        <article class="panel">
+          <h3>{{ report.title }}</h3>
+          <small class="muted">{{ report.created_at|date:"d.m.Y" }}{% if report.amount %} · {{ report.amount|money }}{% endif %}</small>
+          <p class="prose">{{ report.text }}</p>
+          {% if report.photo %}
+            <img class="report-photo" src="{% url 'fund-report-file' fund.pk report.pk 'photo' %}" alt="" loading="lazy">
+          {% endif %}
+          {% if report.document %}
+            <a href="{% url 'fund-report-file' fund.pk report.pk 'document' %}">Скачать документ</a>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="empty">Отчётов пока нет.</p>
+      {% endfor %}
+    </div>
+
+    <div>
+      <h2>Последние пожертвования</h2>
+      <ul class="rows">
+        {% for gift in gifts %}
+          <li>
+            <span>{% if gift.hide_name or not gift.user %}<span>Добрый человек</span>{% else %}{{ gift.user.username }}{% endif %}</span>
+            <b>{{ gift.amount|money }}</b>
+            <small>{{ gift.paid_at|date:"d.m.Y" }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Станьте первым, кто поможет.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

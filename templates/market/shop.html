@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Магазин{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "includes/hero.html" with title="Магазин" text="Корм, лакомства, игрушки и уход." photo="island/shop/dog-kibble.webp" %}
+
+  <nav class="chips tabs">
+    <a href="{% url 'shop' %}">Все товары</a>
+    {% for category in categories %}
+      <a href="{% url 'shop' %}?category={{ category.pk }}">{{ category.name }}</a>
+    {% endfor %}
+    {% if user.is_authenticated %}
+      <a href="{% url 'shop' %}?favorites=1">♥ Избранное</a>
+      <a href="{% url 'orders' %}">Заказы</a>
+      <a href="{% url 'bonuses' %}">Баллы и подарки</a>
+    {% endif %}
+    <a href="{% url 'compare' %}">Сравнение</a>
+  </nav>
+
+  {{ filter }}
+
+  {% if is_manager %}
+    <div class="actions">
+      <a class="outline" href="{% url 'product-add' %}">+ Добавить товар</a>
+      <a class="outline" href="{% url 'category-add' %}">+ Добавить категорию</a>
+      <a class="outline" href="{% url 'warehouse' %}">Склад и промокоды</a>
+    </div>
+  {% endif %}
+
+  <div class="cards">
+    {% for product in products %}
+      {% include "market/_card.html" %}
+    {% empty %}
+      <p class="empty">Товаров не нашли.</p>
+    {% endfor %}
+  </div>
+
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

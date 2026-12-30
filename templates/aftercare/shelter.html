@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}После пристройства{% endblock %}
+
+{% block content %}
+<section class="service">
+  {% include "crm/_tabs.html" with title="После пристройства" %}
+  <div class="panel">
+    <ul class="rows">
+      {% for followup in followups %}
+        <li>
+          <a href="{% url 'followup' followup.pk %}">{{ followup.animal.name }}</a>
+          <span>{{ followup.owner.username }}</span>
+          {% if followup.waiting %}<span class="badge critical">Просят помощи</span>{% endif %}
+          <small>{{ followup.is_active|yesno:"Сопровождаем,Завершено" }} · {{ followup.started_on|date:"d.m.Y" }}</small>
+        </li>
+      {% empty %}
+        <li class="muted">Здесь пока пусто.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

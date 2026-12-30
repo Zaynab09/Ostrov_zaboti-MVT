@@ -1,0 +1,35 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('shop/', views.shop, name='shop'),
+    path('shop/add/', views.product_form, name='product-add'),
+    path('shop/categories/add/', views.category_form, name='category-add'),
+    path('shop/<int:pk>/', views.product, name='product'),
+    path('shop/<int:pk>/edit/', views.product_form, name='product-edit'),
+    path('shop/<int:pk>/delete/', views.delete_product, name='product-delete'),
+    path('shop/<int:pk>/favorite/', views.favorite, name='product-favorite'),
+    path('shop/<int:pk>/to-cart/', views.add_to_cart, name='cart-add'),
+    path('cart/', views.cart, name='cart'),
+    path('cart/<int:pk>/update/', views.update_cart, name='cart-update'),
+    path('cart/clear/', views.clear_cart, name='cart-clear'),
+    path('checkout/', views.checkout, name='checkout'),
+    path('orders/', views.orders, name='orders'),
+    path('orders/<int:pk>/', views.order, name='order'),
+    path('orders/<int:pk>/pay/', views.pay_order, name='order-pay'),
+    path('orders/<int:pk>/cancel/', views.cancel_order, name='order-cancel'),
+    path('orders/<int:pk>/status/', views.order_status, name='order-status'),
+    path('orders/<int:pk>/repeat/', views.repeat_order, name='order-repeat'),
+    path('orders/<int:pk>/regular/', views.regular_add, name='order-regular'),
+    path('orders/<int:pk>/regular/stop/', views.regular_stop, name='order-regular-stop'),
+    path('shop/bonuses/', views.bonuses, name='bonuses'),
+    path('shop/gifts/<int:pk>/', views.gift, name='gift'),
+    path('shop/gifts/<int:pk>/card.pdf', views.gift_pdf, name='gift-pdf'),
+    path('shop/compare/', views.compare, name='compare'),
+    path('shop/<int:pk>/compare/', views.compare_toggle, name='product-compare'),
+    path('shop/warehouse/', views.warehouse, name='warehouse'),
+    path('shop/<int:pk>/stock/', views.stock_form, name='product-stock'),
+    path('shop/promo/add/', views.promo_form, name='promo-add'),
+    path('shop/promo/<int:pk>/', views.promo_form, name='promo-edit'),
+]

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Баллы и подарки{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'shop' %}">← Магазин</a>
+  <h1 class="form-title">Баллы и подарки</h1>
+
+  <div class="columns">
+    <div class="panel">
+      <h2>Мои баллы</h2>
+      <p class="price big">{{ points }}</p>
+      <p class="muted">За каждые 10 сомони доставленного заказа вы получаете 1 балл. Баллами можно оплатить до 30% следующего заказа.</p>
+      <ul class="rows">
+        {% for move in moves %}
+          <li>
+            <span>{{ move.reason }}</span>
+            <b>{% if move.points > 0 %}+{% endif %}{{ move.points }}</b>
+            <small>{{ move.created_at|date:"d.m.Y" }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <form method="post" class="card-form panel">
+      {% csrf_token %}
+      <h2>Подарочный сертификат</h2>
+      <p class="muted">После оплаты вы получите код. Его можно подарить любому человеку.</p>
+      {{ form }}
+      <button class="primary">Купить сертификат</button>
+    </form>
+
+    <div class="panel">
+      <h2>Купленные сертификаты</h2>
+      <ul class="rows">
+        {% for gift in gifts %}
+          <li>
+            <a href="{% url 'gift' gift.pk %}">{{ gift.amount|money }}</a>
+            <small>{{ gift.get_status_display }} · <span>остаток</span> {{ gift.balance|money }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

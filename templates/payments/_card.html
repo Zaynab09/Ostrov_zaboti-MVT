@@ -1,0 +1,7 @@
+<article class="panel">
+  <span class="badge {{ fund.status }}">{{ fund.get_status_display }}</span>
+  <span class="badge">{{ fund.get_kind_display }}</span>
+  <h3><a href="{% url 'fund' fund.pk %}">{{ fund.title }}</a></h3>
+  <p>{{ fund.description|truncatechars:140 }}</p>
+  {% include "payments/_progress.html" %}
+</article>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Склад и промокоды{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'shop' %}">← Магазин</a>
+  <h1 class="form-title">Склад и промокоды</h1>
+
+  <div class="columns">
+    <div class="panel">
+      <h2>Остатки</h2>
+      <ul class="rows">
+        {% for product in products %}
+          <li>
+            <a href="{% url 'product-stock' product.pk %}">{{ product.title }}</a>
+            <b>{% if product.stock is None %}не считаем{% else %}{{ product.stock }}{% endif %}</b>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Промокоды</h2>
+      <ul class="rows">
+        {% for promo in promos %}
+          <li>
+            <a href="{% url 'promo-edit' promo.pk %}">{{ promo.code }}</a>
+            <b>−{{ promo.percent }}%</b>
+            <small>{{ promo.is_active|yesno:"Действует,Выключен" }} · {{ promo.used }} / {{ promo.max_uses }} · {{ promo.ends_on|date:"d.m.Y" }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Здесь пока пусто.</li>
+        {% endfor %}
+      </ul>
+      <a class="outline" href="{% url 'promo-add' %}">+ Добавить промокод</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

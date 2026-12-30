@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Корзина{% endblock %}
+
+{% block content %}
+<section class="service">
+  <h1 class="form-title">Корзина</h1>
+
+  {% if items %}
+    <div class="panel">
+      <ul class="rows">
+        {% for item in items %}
+          <li>
+            <a class="thumb" href="{% url 'product' item.product_id %}">
+              {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="">{% else %}🛍{% endif %}
+            </a>
+            <div class="grow">
+              <b>{{ item.product.title }}</b><br>
+              <small>{{ item.product.price|money }}</small>
+              {% if not item.product.is_active %}<p class="field-error">Товар больше недоступен</p>{% endif %}
+            </div>
+
+            <form method="post" action="{% url 'cart-update' item.pk %}" class="inline-fields">
+              {% csrf_token %}
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="1000" aria-label="Количество">
+              <button class="outline">OK</button>
+            </form>
+
+            <b>{{ item.subtotal|money }}</b>
+
+            <form method="post" action="{% url 'cart-update' item.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" value="0">
+              <button class="outline" title="Удалить">×</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <p class="price big"><span>Итого:</span> {{ total|money }}</p>
+      <div class="actions">
+        <a class="primary" href="{% url 'checkout' %}">Оформить заказ</a>
+        <form method="post" action="{% url 'cart-clear' %}" data-confirm="Очистить корзину?">
+          {% csrf_token %}
+          <button class="outline">Очистить корзину</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p class="empty">Ваша корзина пуста. <a href="{% url 'shop' %}">Перейти в магазин</a></p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Заказ{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'orders' %}">← Заказы</a>
+  <h1 class="form-title">Заказ №{{ order.pk }}</h1>
+
+  <div class="columns">
+    <div class="panel">
+      <span class="badge {{ order.status }}">{{ order.get_status_display }}</span>
+      <ul class="rows">
+        {% for item in order.items.all %}
+          <li>
+            <span>{{ item.product.title }}</span>
+            <span>× {{ item.quantity }}</span>
+            <b>{{ item.subtotal|money }}</b>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="price big"><span>Итого:</span> {{ order.total_price|money }}</p>
+      <ul class="facts">
+        {% if order.promo_discount %}<li>Скидка по промокоду: <b>{{ order.promo_discount|money }}</b></li>{% endif %}
+        {% if order.points_used %}<li>Оплачено баллами: <b>{{ order.points_used }}</b></li>{% endif %}
+        {% if order.gift_used %}<li>Оплачено сертификатом: <b>{{ order.gift_used|money }}</b></li>{% endif %}
+        {% if order.shelter %}<li>Подарок приюту: <a href="{% url 'shelter' order.shelter_id %}">{{ order.shelter.name }}</a></li>{% endif %}
+        <li>Телефон: <b>{{ order.phone }}</b></li>
+        <li>Адрес: <b>{{ order.address }}</b></li>
+        <li>Способ оплаты: <b>{{ order.get_payment_method_display }}</b></li>
+      </ul>
+      {% if order.demo_payment %}<p class="muted">тестовая оплата</p>{% endif %}
+
+      {% if mine %}
+        <form method="post" action="{% url 'order-repeat' order.pk %}">
+          {% csrf_token %}
+          <button class="outline">Повторить заказ</button>
+        </form>
+      {% endif %}
+      {% if can_cancel %}
+        <form method="post" action="{% url 'order-cancel' order.pk %}" data-confirm="Отменить заказ?">
+          {% csrf_token %}
+          <button class="outline">Отменить заказ</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>Где мой заказ</h2>
+      {% if order.tracking_number %}<p>Номер для отслеживания: <b>{{ order.tracking_number }}</b></p>{% endif %}
+      <ul class="rows">
+        {% for event in events %}
+          <li>
+            <div>
+              <b>{{ event.get_status_display }}</b>
+              <p>{{ event.comment }}</p>
+            </div>
+            <small>{{ event.created_at|date:"d.m.Y H:i" }}</small>
+          </li>
+        {% empty %}
+          <li class="muted">Новостей пока нет.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if can_pay %}
+      <form method="post" action="{% url 'order-pay' order.pk %}" class="panel">
+        {% csrf_token %}
+        <h2>Оплата онлайн</h2>
+        <button class="primary">Перейти к оплате</button>
+      </form>
+    {% endif %}
+
+    {% if mine and order.status != 'cancelled' %}
+      <div class="panel">
+        <h2>Регулярная доставка</h2>
+        {% if regular.is_active %}
+          <p>{{ regular.get_interval_display }} · <span>следующий заказ</span> {{ regular.next_on|date:"d.m.Y" }}</p>
+          <form method="post" action="{% url 'order-regular-stop' order.pk %}">
+            {% csrf_token %}
+            <button class="outline">Остановить</button>
+          </form>
+        {% else %}
+          <p class="muted">Такой же заказ будет создаваться сам. Перед доставкой вы получите уведомление.</p>
+          <form method="post" action="{% url 'order-regular' order.pk %}" class="card-form">
+            {% csrf_token %}
+            {{ regular_form }}
+            <button class="outline">Включить</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if status_form %}
+      <form method="post" action="{% url 'order-status' order.pk %}" class="card-form panel">
+        {% csrf_token %}
+        {{ status_form }}
+        <button class="primary">Обновить статус</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

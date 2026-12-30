@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Объявление{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'lost-found' %}">← Потеряшки</a>
+
+  <div class="detail">
+    <div class="detail-photo">
+      {% if notice.photo %}<img src="{{ notice.photo.url }}" alt="">{% else %}🐾{% endif %}
+    </div>
+
+    <div>
+      <span class="badge {{ notice.post_type }}">{{ notice.get_post_type_display }}</span>
+      {% if notice.is_resolved %}<span class="badge approved">Поиск завершён</span>{% endif %}
+      <h1>{{ notice.public_title }}</h1>
+      <p class="prose">{{ notice.public_description }}</p>
+
+      <ul class="facts">
+        <li>Дата: <b>{{ notice.event_date|date:"d.m.Y" }}</b></li>
+        <li>Район: <b>{{ notice.place }}</b></li>
+        <li>Вид: <b>{{ notice.get_species_display }}</b></li>
+        {% if notice.public_phone or can_edit %}
+          <li>Телефон: <b>{{ notice.contact_phone }}</b></li>
+        {% endif %}
+        <li>Автор: <b>{{ notice.author.username }}</b></li>
+        {% if notice.author == user %}
+          <li>Точное место (видите только вы): <b>{{ notice.location }}</b></li>
+        {% endif %}
+      </ul>
+
+      <div class="actions">
+        {% if not notice.is_resolved %}
+          <a class="primary" href="{% url 'notice-sighting' notice.pk %}">Я видел(а) этого питомца</a>
+        {% endif %}
+        {% if notice.author != user and user.is_authenticated %}
+          <form method="post" action="{% url 'message-start' 'notice' notice.pk %}">
+            {% csrf_token %}
+            <button class="outline">Написать автору</button>
+          </form>
+        {% endif %}
+        {% if can_edit %}
+          {% if not notice.is_resolved %}
+            <form method="post" action="{% url 'notice-resolve' notice.pk %}">
+              {% csrf_token %}
+              <button class="outline">Завершить поиск</button>
+            </form>
+          {% endif %}
+          <a class="outline" href="{% url 'notice-edit' notice.pk %}">Редактировать</a>
+          <a class="outline" href="{% url 'notice-delete' notice.pk %}">Удалить</a>
+        {% endif %}
+      </div>
+
+      {% if matches %}
+        <div class="panel">
+          <h2>Похожие объявления</h2>
+          <p class="muted">Их подобрала программа по фотографии. Решите сами, тот ли это питомец.</p>
+          <ul class="rows">
+            {% for match in matches %}
+              <li>
+                <a class="thumb" href="{% url 'notice' match.other.pk %}"><img src="{{ match.other.photo.url }}" alt=""></a>
+                <div class="grow">
+                  <a href="{% url 'notice' match.other.pk %}">{{ match.other.public_title }}</a><br>
+                  <small>{{ match.other.place }} · {{ match.other.event_date|date:"d.m.Y" }} · <span>сходство</span> {{ match.percent }}%</small>
+                </div>
+                <form method="post" action="{% url 'match-review' match.pk %}">
+                  {% csrf_token %}
+                  <button class="outline" name="status" value="confirmed">Это он</button>
+                  <button class="outline" name="status" value="dismissed">Не он</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if sightings %}
+        <div class="panel">
+          <h2>Где видели</h2>
+          <ul class="rows">
+            {% for sighting in sightings %}
+              <li>
+                <div>
+                  <b>{{ sighting.seen_at|date:"d.m.Y H:i" }}</b> · {{ sighting.user.username }}<br>
+                  {{ sighting.comment }}
+                </div>
+                {% if sighting.photo %}
+                  <a href="{% url 'sighting-photo' sighting.pk %}">Фото</a>
+                {% endif %}
+                <a class="outline" href="{{ sighting.map_link }}" target="_blank">На карте</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

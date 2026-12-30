@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Жалобы{% endblock %}
+
+{% block content %}
+<section class="service narrow">
+  <a class="back-link" href="{% url 'messages' %}">← Сообщения</a>
+  <h1 class="form-title">Жалобы</h1>
+
+  {% for complaint in complaints %}
+    <article class="panel">
+      <span class="badge">{{ complaint.get_status_display }}</span>
+      <p class="prose">{{ complaint.message.text }}</p>
+      <ul class="facts">
+        <li>Автор: <b>{{ complaint.message.author.username }}</b></li>
+        <li>Пожаловался: <b>{{ complaint.user.username }}</b></li>
+      </ul>
+      {% if complaint.status == 'new' %}
+        <form method="post" action="{% url 'complaint-review' complaint.pk %}" class="actions">
+          {% csrf_token %}
+          <button class="outline" name="action" value="hide">Скрыть сообщение</button>
+          <button class="outline" name="action" value="ban">Скрыть и запретить писать 7 дней</button>
+          <button class="outline" name="action" value="decline">Нарушения нет</button>
+        </form>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p class="empty">Жалоб пока нет.</p>
+  {% endfor %}
+
+  {% if bans %}
+    <h2>Не могут писать</h2>
+    <ul class="rows">
+      {% for ban in bans %}
+        <li>
+          <b>{{ ban.user.username }}</b>
+          <small>до {{ ban.until|date:"d.m.Y H:i" }}</small>
+          <form method="post" action="{% url 'message-unban' ban.pk %}">
+            {% csrf_token %}
+            <button class="outline">Снять запрет</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Заказы{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'shop' %}">← Магазин</a>
+  <h1 class="form-title">Заказы</h1>
+
+  {% for order in orders %}
+    <article class="panel">
+      <span class="badge {{ order.status }}">{{ order.get_status_display }}</span>
+      <h3><a href="{% url 'order' order.pk %}">Заказ №{{ order.pk }}</a></h3>
+      <p class="muted">{{ order.created_at|date:"d.m.Y H:i" }} · {{ order.user.username }}</p>
+      <b class="price">{{ order.total_price|money }}</b>
+    </article>
+  {% empty %}
+    <p class="empty">Заказов пока нет.</p>
+  {% endfor %}
+
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

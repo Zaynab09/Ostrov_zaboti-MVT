@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load site %}
+{% block title %}Товар{% endblock %}
+
+{% block content %}
+<section class="service">
+  <a class="back-link" href="{% url 'shop' %}">← Магазин</a>
+
+  <div class="detail">
+    <div class="detail-photo product">
+      {% if product.image %}<img src="{{ product.image.url }}" alt="">{% else %}🛍{% endif %}
+    </div>
+    <div>
+      <small class="muted">{{ product.category.name }}</small>
+      <h1 class="form-title">{{ product.title }}</h1>
+      <p class="prose">{{ product.description|default:"" }}</p>
+      <p class="price big">{{ product.price|money }}</p>
+
+      {% if product.is_active and not product.in_stock %}
+        <span class="badge">Нет в наличии</span>
+      {% elif product.is_active %}
+        {% if product.stock %}<p class="muted">На складе: {{ product.stock }}</p>{% endif %}
+        <form method="post" action="{% url 'cart-add' product.pk %}" class="inline-fields">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="1" min="1" max="1000" aria-label="Количество">
+          <button class="primary">В корзину</button>
+        </form>
+      {% else %}
+        <span class="badge">Снят с продажи</span>
+      {% endif %}
+
+      <div class="actions">
+        <form method="post" action="{% url 'product-favorite' product.pk %}">
+          {% csrf_token %}
+          <button class="outline">{% if product.pk in favorites %}♥ В избранном{% else %}♡ В избранное{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'product-compare' product.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="outline">{{ compared|yesno:"Убрать из сравнения,Сравнить" }}</button>
+        </form>
+        {% if is_manager %}
+          <a class="outline" href="{% url 'product-stock' product.pk %}">Остаток</a>
+          <a class="outline" href="{% url 'product-edit' product.pk %}">Редактировать</a>
+          <form method="post" action="{% url 'product-delete' product.pk %}" data-confirm="Удалить запись?">
+            {% csrf_token %}
+            <button class="outline">Удалить</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <h2>Отзывы{% if rating %} · {{ rating|floatformat:1 }} ★{% endif %}</h2>
+  {% for review in reviews %}
+    <article class="comment">
+      <b>{{ review.user.username }}</b>
+      <span class="stars">{{ review.rating|stars }}</span>
+      <p>{{ review.comment|default:"" }}</p>
+    </article>
+  {% empty %}
+    <p class="muted">Отзывов пока нет</p>
+  {% endfor %}
+
+  {% if can_review %}
+    <form method="post" class="card-form panel">
+      {% csrf_token %}
+      {{ form }}
+      <button class="primary">Оставить отзыв</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
